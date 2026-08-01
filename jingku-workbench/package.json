@@ -8,7 +8,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "rebuild:node": "npm rebuild better-sqlite3",
-    "rebuild:electron": "cd node_modules/better-sqlite3 && prebuild-install --runtime=electron --target=40.10.2 --arch=x64 --platform=win32",
+    "rebuild:electron": "electron-builder install-app-deps",
     "predev": "npm run rebuild:electron",
     "dev": "electron-vite dev",
     "prestart": "npm run rebuild:electron",
@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run typecheck && npm run test && electron-vite build",
-    "postinstall": "install-electron && npm run rebuild:electron",
+    "postinstall": "npm run rebuild:electron",
     "pack:win": "npm run build && npm run rebuild:electron && electron-builder --win nsis --x64",
     "pack:portable": "npm run build && npm run rebuild:electron && electron-builder --win portable --x64",
     "pack:all": "npm run build && npm run rebuild:electron && electron-builder --win nsis portable --x64"
