@@ -344,6 +344,31 @@ export class AppDatabase {
     return this.getCharacter(id)
   }
 
+  importCharacter(record: CharacterRecord): { character: CharacterRecord; created: boolean } {
+    const existing = this.db.prepare('SELECT id FROM characters WHERE id = ?').get(record.id)
+    if (existing) return { character: this.getCharacter(record.id), created: false }
+    if (!record.id || !record.name?.trim() || !Array.isArray(record.stages)) throw new Error('角色 JSON 缺少 id、name 或 stages。')
+    const byStage = new Map(record.stages.map((stage) => [stage.stageId, stage]))
+    for (const definition of STAGES) if (!byStage.has(definition.id)) throw new Error(`角色 JSON 缺少阶段：${definition.title}`)
+    const timestamp = now()
+    this.transact(() => {
+      this.db.prepare(`INSERT INTO characters (id, name, entry_type, current_stage, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?)`).run(record.id, record.name.trim(), record.entryType, record.currentStage, record.createdAt || timestamp, record.updatedAt || timestamp)
+      const insert = this.db.prepare(`INSERT INTO character_stages
+        (character_id, stage_id, status, version, answers_json, ai_analysis_json, ai_candidates_json,
+         confirmed_json, summary, conflicts_json, inspirations_json, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      for (const definition of STAGES) {
+        const stage = byStage.get(definition.id)!
+        insert.run(record.id, stage.stageId, stage.status, stage.version || 1, JSON.stringify(stage.answers ?? {}),
+          stage.aiAnalysis ? JSON.stringify(stage.aiAnalysis) : null, JSON.stringify(stage.aiCandidates ?? []),
+          JSON.stringify(stage.confirmed ?? {}), stage.summary ?? '', JSON.stringify(stage.conflicts ?? []),
+          JSON.stringify(stage.inspirations ?? []), stage.updatedAt || timestamp)
+      }
+    })
+    return { character: this.getCharacter(record.id), created: true }
+  }
+
   deleteCharacter(id: string): void {
     this.db.prepare('DELETE FROM characters WHERE id = ?').run(id)
   }

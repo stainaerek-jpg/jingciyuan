@@ -1,8 +1,8 @@
 {
   "name": "jingciyuan-character-creator",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
-  "description": "余光里角色与故事创作 Windows 本地桌面应用",
+  "description": "余光里品牌内容中枢、视觉资产库、角色库与故事工坊 Windows 本地桌面应用",
   "main": "out/main/index.js",
   "author": "余光里",
   "license": "UNLICENSED",
@@ -36,7 +36,7 @@
   },
   "build": {
     "appId": "cn.jingciyuan.charactercreator",
-    "productName": "余光里·角色生成器",
+    "productName": "余光里品牌内容中枢",
     "electronDist": "node_modules/electron/dist",
     "asar": true,
     "directories": {

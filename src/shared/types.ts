@@ -190,6 +190,7 @@ export interface YuguangliApi {
     assist: (input: AiAssistInput) => Promise<AiAssistResponse>
   }
   narrative: import('./story-types').NarrativeApi
+  hub: import('./hub-types').HubApi
 }
 
 /** @deprecated 仅为已发布版本的 preload 兼容层保留。 */

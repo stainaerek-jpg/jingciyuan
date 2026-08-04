@@ -1,25 +1,31 @@
 import { app, BrowserWindow, dialog, ipcMain, safeStorage, session, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'node:path'
-import { writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import { aiAssistSchema, createCharacterSchema, saveApiProfileSchema, saveStageSchema } from '../shared/schemas'
 import { createStorySchema, saveImpactSchema, savePromptSchema, saveStoryboardSchema, saveStorySchema, storyAiInputSchema, storyRouteSchema } from '../shared/story-schemas'
-import type { AiAssistInput, CreateCharacterInput, SaveApiProfileInput, SaveStageInput } from '../shared/types'
+import type { AiAssistInput, CharacterRecord, CreateCharacterInput, SaveApiProfileInput, SaveStageInput } from '../shared/types'
 import type { CreateStoryInput, SaveCharacterImpactInput, SaveStoryboardInput, SaveStoryInput, StoryAiInput, StoryAiTask, StoryFilters, StoryTaskRoute } from '../shared/story-types'
 import { assistWithFallback, encryptApiKey, OpenAiCompatibleAdapter, publicError, testProfile } from './ai'
 import { AppDatabase } from './database'
 import { characterToMarkdown, handoffToMarkdown, storyToMarkdown, storyToPrintableHtml } from './exporter'
 import { NarrativeAiService, storyAiErrorDetails } from './story-ai'
 import { StoryDatabase } from './story-database'
-import { BRAND, CHARACTER_PRODUCT_NAME } from '../shared/brand'
+import { BRAND, HUB_PRODUCT_NAME } from '../shared/brand'
+import { hubAssetFiltersSchema, hubAssetUpdateSchema, hubImportRequestSchema, hubInboxSourcesSchema, hubSearchSchema, hubSettingsUpdateSchema } from '../shared/hub-schemas'
+import type { HubCharacterEnvelope, HubMigrationResult } from '../shared/hub-types'
+import { HubDatabase } from './hub-database'
+import { HubService } from './hub-service'
 
 let database: AppDatabase
 const adapter = new OpenAiCompatibleAdapter()
 const narrativeAi = new NarrativeAiService(adapter)
 let storyDatabase: StoryDatabase
+let hubDatabase: HubDatabase
+let hubService: HubService
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
-    title: CHARACTER_PRODUCT_NAME,
+    title: HUB_PRODUCT_NAME,
     width: 1440,
     height: 900,
     minWidth: 1080,
@@ -58,6 +64,46 @@ function secureHandle<TArgs extends unknown[], TResult>(
     assertTrustedSender(event)
     return handler(...(args as TArgs))
   })
+}
+
+function migrationResult(): HubMigrationResult {
+  const items: HubMigrationResult['items'] = []
+  for (const summary of database.listCharacters()) {
+    try {
+      const result = hubDatabase.saveCharacterVersion(database.getCharacter(summary.id), 'legacy-character-database')
+      items.push({ characterId: summary.id, name: summary.name, status: result.status, message: result.status === 'duplicate' ? '内容哈希已存在，跳过重复版本。' : `已保存为 ${result.publicId}。` })
+    } catch (error) {
+      items.push({ characterId: summary.id, name: summary.name, status: 'failed', message: publicError(error) })
+    }
+  }
+  return {
+    success: items.filter((item) => item.status === 'created').length,
+    failed: items.filter((item) => item.status === 'failed').length,
+    skipped: 0,
+    duplicate: items.filter((item) => item.status === 'duplicate').length,
+    items
+  }
+}
+
+async function importCharacterJsonFiles(): Promise<HubMigrationResult> {
+  const result = await dialog.showOpenDialog({
+    title: '导入角色 JSON', properties: ['openFile', 'multiSelections'],
+    filters: [{ name: '角色 JSON', extensions: ['json'] }]
+  })
+  if (result.canceled) return { success: 0, failed: 0, skipped: 1, duplicate: 0, items: [] }
+  const items: HubMigrationResult['items'] = []
+  for (const filePath of result.filePaths) {
+    try {
+      const payload = JSON.parse(await readFile(filePath, 'utf8')) as Record<string, unknown>
+      const character = (payload.character ?? payload) as CharacterRecord
+      const imported = database.importCharacter(character)
+      const saved = hubDatabase.saveCharacterVersion(imported.character, typeof payload.sourceTool === 'string' ? payload.sourceTool : 'legacy-character-json')
+      items.push({ characterId: imported.character.id, name: imported.character.name, status: saved.status, message: imported.created ? `已导入并分配 ${saved.publicId}。` : saved.status === 'duplicate' ? '角色和版本均已存在。' : `现有角色新增版本 ${saved.publicId}。` })
+    } catch (error) {
+      items.push({ name: filePath, status: 'failed', message: publicError(error) })
+    }
+  }
+  return { success: items.filter((item) => item.status === 'created').length, failed: items.filter((item) => item.status === 'failed').length, skipped: 0, duplicate: items.filter((item) => item.status === 'duplicate').length, items }
 }
 
 function registerIpc(): void {
@@ -177,13 +223,79 @@ function registerIpc(): void {
     const input = savePromptSchema.parse({ taskType, content })
     return storyDatabase.savePrompt(input.taskType, input.content)
   })
+
+  secureHandle('hub:dashboard:get', () => hubDatabase.dashboard())
+  secureHandle('hub:inbox:sources', () => hubService.settings().inboxSources)
+  secureHandle('hub:inbox:choose-directories', async () => {
+    const result = await dialog.showOpenDialog({ title: '选择收件箱目录', properties: ['openDirectory', 'multiSelections', 'createDirectory'] })
+    return result.canceled ? [] : result.filePaths
+  })
+  secureHandle('hub:inbox:save-sources', (raw: unknown) => {
+    const inboxSources = hubInboxSourcesSchema.parse(raw)
+    return hubService.updateSettings({ inboxSources }).inboxSources
+  })
+  secureHandle('hub:inbox:scan', (paths?: string[]) => hubService.scan(paths))
+  secureHandle('hub:inbox:choose-files', async () => {
+    const result = await dialog.showOpenDialog({ title: '选择视觉资产', properties: ['openFile', 'multiSelections'], filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] })
+    return result.canceled ? [] : result.filePaths
+  })
+  secureHandle('hub:inbox:import', (raw: unknown) => hubService.importFiles(hubImportRequestSchema.parse(raw)))
+  secureHandle('hub:assets:list', (raw?: unknown) => hubDatabase.listAssets(hubAssetFiltersSchema.parse(raw)))
+  secureHandle('hub:assets:get', (id: string) => hubDatabase.getAsset(id))
+  secureHandle('hub:assets:update', (raw: unknown) => hubDatabase.updateAsset(hubAssetUpdateSchema.parse(raw)))
+  secureHandle('hub:assets:soft-delete', (id: string) => hubDatabase.softDelete(id))
+  secureHandle('hub:assets:set-best-version', (assetId: string, versionId: string) => hubDatabase.setBestVersion(assetId, versionId))
+  secureHandle('hub:assets:add-version', async (assetId: string) => {
+    hubDatabase.getAsset(assetId)
+    const result = await dialog.showOpenDialog({ title: '选择新版本图片', properties: ['openFile'], filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] })
+    if (result.canceled || !result.filePaths[0]) return { canceled: true }
+    const added = await hubService.addVersion(assetId, result.filePaths[0], hubService.settings().defaultImportMode)
+    return { canceled: false, asset: added.asset, duplicate: added.duplicate }
+  })
+  secureHandle('hub:assets:preview-data-url', (fileId: string) => hubService.previewDataUrl(fileId))
+  secureHandle('hub:search:query', (raw: unknown) => hubDatabase.search(hubSearchSchema.parse(raw)))
+  secureHandle('hub:characters:list', () => hubDatabase.characterSummaries(database.listCharacters()))
+  secureHandle('hub:characters:save', (id: string) => hubDatabase.saveCharacterVersion(database.getCharacter(id)))
+  secureHandle('hub:characters:export-json', async (id: string) => {
+    const character = database.getCharacter(id)
+    const publicId = hubDatabase.characterSummaries([character])[0].publicId
+    const result = await dialog.showSaveDialog({ title: '导出内容中枢角色 JSON', defaultPath: `${publicId}-${character.name}.json`, filters: [{ name: '角色 JSON', extensions: ['json'] }] })
+    if (result.canceled || !result.filePath) return { canceled: true }
+    const envelope: HubCharacterEnvelope = hubService.characterEnvelope(character)
+    await writeFile(result.filePath, JSON.stringify(envelope, null, 2), 'utf8')
+    return { canceled: false, filePath: result.filePath }
+  })
+  secureHandle('hub:characters:import-json', () => importCharacterJsonFiles())
+  secureHandle('hub:migrations:preview', () => hubDatabase.migrationPreview(database.listCharacters()))
+  secureHandle('hub:migrations:run', () => migrationResult())
+  secureHandle('hub:backups:list', () => hubService.listBackups())
+  secureHandle('hub:backups:create', () => hubService.createBackup())
+  secureHandle('hub:backups:restore', async (id: string) => {
+    const selected = await hubService.backupById(id)
+    const safety = await hubService.createBackup()
+    const livePath = database.path
+    storyDatabase.close(); hubDatabase.close(); database.close()
+    try { await copyFile(selected.databasePath, livePath) } catch (error) {
+      database = new AppDatabase(livePath); storyDatabase = new StoryDatabase(livePath, database); hubDatabase = new HubDatabase(livePath); hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage')); await hubService.initialize()
+      throw error
+    }
+    database = new AppDatabase(livePath); storyDatabase = new StoryDatabase(livePath, database); hubDatabase = new HubDatabase(livePath); hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage')); await hubService.initialize()
+    hubDatabase.log('backup_restore', 'backup', id, { safetyBackupId: safety.id })
+    return { restored: true, safetyBackupId: safety.id }
+  })
+  secureHandle('hub:settings:get', () => hubService.settings())
+  secureHandle('hub:settings:update', (raw: unknown) => hubService.updateSettings(hubSettingsUpdateSchema.parse(raw)))
+  secureHandle('hub:settings:reveal-storage', () => hubService.revealStorage())
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   app.setAppUserModelId('cn.jingciyuan.charactercreator')
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false))
   database = new AppDatabase(join(app.getPath('userData'), 'jingciyuan.sqlite'))
   storyDatabase = new StoryDatabase(database.path, database)
+  hubDatabase = new HubDatabase(database.path)
+  hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage'))
+  await hubService.initialize()
   registerIpc()
   createWindow()
   app.on('activate', () => {
@@ -200,5 +312,6 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   storyDatabase?.close()
+  hubDatabase?.close()
   database?.close()
 })
