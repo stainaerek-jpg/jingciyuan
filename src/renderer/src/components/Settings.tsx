@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ApiProfilePublic, AppSnapshot, SaveApiProfileInput } from '../../../shared/types'
+import { STORY_AI_TASK_LABELS } from '../../../shared/story-defaults'
+import type { PromptTemplateRecord, StoryAiTask, StoryTaskRoute } from '../../../shared/story-types'
 import { readableError, useAppStore } from '../store'
 
 const emptyForm: SaveApiProfileInput = {
@@ -10,6 +12,9 @@ const emptyForm: SaveApiProfileInput = {
   timeoutMs: 30000,
   maxTokens: 1200,
   temperature: 0.7,
+  streamEnabled: false,
+  customHeaders: {},
+  systemPromptVersion: 'v1',
   enabled: true,
   isDefault: true
 }
@@ -23,15 +28,25 @@ export function Settings(): React.JSX.Element {
   const [saving, setSaving] = useState(false)
   const [testingId, setTestingId] = useState<string | null>(null)
   const [showKey, setShowKey] = useState(false)
+  const [customHeadersText, setCustomHeadersText] = useState('{}')
+  const [routes, setRoutes] = useState<StoryTaskRoute[]>([])
+  const [prompts, setPrompts] = useState<PromptTemplateRecord[]>([])
+  const [selectedPrompt, setSelectedPrompt] = useState<StoryAiTask>('core_extract')
+  const [promptText, setPromptText] = useState('')
 
   const load = async (): Promise<void> => {
     try {
-      const [nextProfiles, nextSnapshot] = await Promise.all([
+      const [nextProfiles, nextSnapshot, nextRoutes, nextPrompts] = await Promise.all([
         window.jingciyuan.settings.list(),
-        window.jingciyuan.app.snapshot()
+        window.jingciyuan.app.snapshot(),
+        window.jingciyuan.narrative.routes(),
+        window.jingciyuan.narrative.prompts()
       ])
       setProfiles(nextProfiles)
       setSnapshot(nextSnapshot)
+      setRoutes(nextRoutes)
+      setPrompts(nextPrompts)
+      setPromptText(nextPrompts.find((prompt) => prompt.taskType === selectedPrompt)?.content ?? '')
     } catch (error) {
       setNotice({ kind: 'error', text: readableError(error) })
     }
@@ -50,22 +65,31 @@ export function Settings(): React.JSX.Element {
       timeoutMs: profile.timeoutMs,
       maxTokens: profile.maxTokens,
       temperature: profile.temperature,
+      streamEnabled: profile.streamEnabled,
+      customHeaders: profile.customHeaders,
+      systemPromptVersion: profile.systemPromptVersion,
       enabled: profile.enabled,
       isDefault: profile.isDefault
     })
+    setCustomHeadersText(JSON.stringify(profile.customHeaders, null, 2))
     setShowKey(false)
   }
 
   const reset = (): void => {
     setEditing(null)
     setForm({ ...emptyForm, isDefault: profiles.length === 0 })
+    setCustomHeadersText('{}')
     setShowKey(false)
   }
 
   const save = async (): Promise<void> => {
     setSaving(true)
     try {
-      const payload = { ...form }
+      const parsedHeaders = JSON.parse(customHeadersText) as Record<string, unknown>
+      if (Array.isArray(parsedHeaders) || parsedHeaders === null || Object.values(parsedHeaders).some((value) => typeof value !== 'string')) {
+        throw new Error('自定义请求头必须是值均为字符串的 JSON 对象。')
+      }
+      const payload = { ...form, customHeaders: parsedHeaders as Record<string, string> }
       if (!payload.apiKey) delete payload.apiKey
       const saved = await window.jingciyuan.settings.save(payload)
       await load()
@@ -140,9 +164,12 @@ export function Settings(): React.JSX.Element {
             <label><span>请求超时（毫秒）</span><input type="number" min="1000" max="300000" value={form.timeoutMs} onChange={(event) => setForm({ ...form, timeoutMs: Number(event.target.value) })} /></label>
             <label><span>最大输出长度</span><input type="number" min="64" max="32768" value={form.maxTokens} onChange={(event) => setForm({ ...form, maxTokens: Number(event.target.value) })} /></label>
             <label><span>Temperature：{form.temperature}</span><input type="range" min="0" max="2" step="0.1" value={form.temperature} onChange={(event) => setForm({ ...form, temperature: Number(event.target.value) })} /></label>
+            <label><span>系统提示词版本</span><input value={form.systemPromptVersion} onChange={(event) => setForm({ ...form, systemPromptVersion: event.target.value })} placeholder="v1" /></label>
+            <label className="span-2"><span>自定义请求头 JSON <small>不要在此重复填写 API Key</small></span><textarea value={customHeadersText} onChange={(event) => setCustomHeadersText(event.target.value)} rows={4} /></label>
             <div className="toggle-group">
               <label className="toggle"><input type="checkbox" checked={form.enabled} onChange={(event) => setForm({ ...form, enabled: event.target.checked })} /><span />启用 AI 功能</label>
               <label className="toggle"><input type="checkbox" checked={form.isDefault} onChange={(event) => setForm({ ...form, isDefault: event.target.checked })} /><span />设为默认模型</label>
+              <label className="toggle"><input type="checkbox" checked={form.streamEnabled} onChange={(event) => setForm({ ...form, streamEnabled: event.target.checked })} /><span />启用流式输出（当前结构化任务自动使用非流式）</label>
             </div>
           </div>
           {editing && profiles.find((item) => item.id === editing)?.lastTestMessage && <div className={`test-result result-${profiles.find((item) => item.id === editing)?.lastTestStatus}`}><strong>最近测试</strong><span>{profiles.find((item) => item.id === editing)?.lastTestMessage}</span></div>}
@@ -153,6 +180,14 @@ export function Settings(): React.JSX.Element {
           </div>
         </div>
       </div>
+      <section className="task-routing panel">
+        <div><p className="eyebrow">NARRATIVE AI ROUTING</p><h2>叙事任务模型路由</h2><p>留空时使用默认模型。不同任务拥有独立提示词模板与版本记录。</p></div>
+        <div className="route-grid">{Object.entries(STORY_AI_TASK_LABELS).map(([taskType, label]) => <label key={taskType}><span>{label}</span><select value={routes.find((route) => route.taskType === taskType)?.profileId ?? ''} onChange={async (event) => { const route = { taskType: taskType as StoryTaskRoute['taskType'], profileId: event.target.value }; await window.jingciyuan.narrative.saveRoute(route); setRoutes((current) => [...current.filter((item) => item.taskType !== route.taskType), route]); setNotice({ kind: 'success', text: `${label}的模型路由已保存。` }) }}><option value="">使用默认模型</option>{profiles.filter((profile) => profile.enabled).map((profile) => <option key={profile.id} value={profile.id}>{profile.providerName} / {profile.model}</option>)}</select></label>)}</div>
+      </section>
+      <section className="prompt-settings panel">
+        <div><p className="eyebrow">PROMPT VERSIONS</p><h2>叙事提示词模板</h2><p>每次保存都会生成新版本。恢复旧内容也会生成一个新的当前版本，不删除历史。</p></div>
+        <div className="prompt-editor-grid"><aside>{Object.entries(STORY_AI_TASK_LABELS).map(([id,label]) => <button key={id} className={selectedPrompt === id ? 'active' : ''} onClick={() => { setSelectedPrompt(id as StoryAiTask); setPromptText(prompts.find((prompt) => prompt.taskType === id)?.content ?? '') }}>{label}<small>v{prompts.find((prompt) => prompt.taskType === id)?.version ?? 1}</small></button>)}</aside><div><textarea value={promptText} onChange={(event) => setPromptText(event.target.value)} /><footer><button className="primary" onClick={async () => { try { const saved = await window.jingciyuan.narrative.savePrompt(selectedPrompt, promptText); setPrompts((current) => [...current.filter((prompt) => prompt.taskType !== selectedPrompt), saved]); setNotice({ kind: 'success', text: `${STORY_AI_TASK_LABELS[selectedPrompt]}提示词已保存为 v${saved.version}。` }) } catch (error) { setNotice({ kind: 'error', text: readableError(error) }) } }}>保存新版本</button></footer><details><summary>查看与恢复历史版本</summary>{prompts.find((prompt) => prompt.taskType === selectedPrompt)?.versions.map((version) => <article key={version.id}><span>v{version.version} · {new Date(version.createdAt).toLocaleString()}</span><button onClick={() => setPromptText(version.content)}>载入到编辑器</button><pre>{version.content}</pre></article>)}</details></div></div>
+      </section>
       <p className="database-path">角色数据库：{snapshot?.databasePath ?? '正在读取…'} · 应用版本 {snapshot?.version ?? '—'}</p>
     </section>
   )

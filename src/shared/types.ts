@@ -119,6 +119,9 @@ export interface ApiProfilePublic {
   timeoutMs: number
   maxTokens: number
   temperature: number
+  streamEnabled: boolean
+  customHeaders: Record<string, string>
+  systemPromptVersion: string
   enabled: boolean
   isDefault: boolean
   lastTestStatus: 'untested' | 'success' | 'failed'
@@ -135,6 +138,9 @@ export interface SaveApiProfileInput {
   timeoutMs: number
   maxTokens: number
   temperature: number
+  streamEnabled: boolean
+  customHeaders: Record<string, string>
+  systemPromptVersion: string
   enabled: boolean
   isDefault: boolean
 }
@@ -183,4 +189,5 @@ export interface JingciyuanApi {
   ai: {
     assist: (input: AiAssistInput) => Promise<AiAssistResponse>
   }
+  narrative: import('./story-types').NarrativeApi
 }

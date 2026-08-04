@@ -1,6 +1,6 @@
 {
   "name": "jingciyuan-character-creator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "镜次元角色创建器 Windows 本地桌面 MVP",
   "main": "out/main/index.js",

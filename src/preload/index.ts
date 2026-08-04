@@ -23,6 +23,26 @@ const api: JingciyuanApi = {
   },
   ai: {
     assist: (input) => ipcRenderer.invoke('ai:assist', input)
+  },
+  narrative: {
+    overview: () => ipcRenderer.invoke('narrative:overview'),
+    list: (filters) => ipcRenderer.invoke('narrative:list', filters),
+    get: (id) => ipcRenderer.invoke('narrative:get', id),
+    create: (input) => ipcRenderer.invoke('narrative:create', input),
+    save: (input) => ipcRenderer.invoke('narrative:save', input),
+    delete: (id) => ipcRenderer.invoke('narrative:delete', id),
+    saveImpact: (input) => ipcRenderer.invoke('narrative:save-impact', input),
+    saveStoryboard: (input) => ipcRenderer.invoke('narrative:save-storyboard', input),
+    generateHandoff: (storyId) => ipcRenderer.invoke('narrative:generate-handoff', storyId),
+    restoreVersion: (storyId, versionId) => ipcRenderer.invoke('narrative:restore-version', storyId, versionId),
+    copyVersion: (storyId, versionId) => ipcRenderer.invoke('narrative:copy-version', storyId, versionId),
+    export: (storyId, format) => ipcRenderer.invoke('narrative:export', storyId, format),
+    runAi: (input) => ipcRenderer.invoke('narrative:run-ai', input),
+    setAiDecision: (recordId, accepted, written) => ipcRenderer.invoke('narrative:set-ai-decision', recordId, accepted, written),
+    routes: () => ipcRenderer.invoke('narrative:routes'),
+    saveRoute: (route) => ipcRenderer.invoke('narrative:save-route', route),
+    prompts: () => ipcRenderer.invoke('narrative:prompts'),
+    savePrompt: (taskType, content) => ipcRenderer.invoke('narrative:save-prompt', taskType, content)
   }
 }
 

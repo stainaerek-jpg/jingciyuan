@@ -1,12 +1,15 @@
 import { create } from 'zustand'
 import type { CharacterListItem, CharacterRecord } from '../../shared/types'
+import type { StoryListItem, StoryRecord } from '../../shared/story-types'
 
-type Page = 'home' | 'create' | 'workspace' | 'settings'
+type Page = 'home' | 'create' | 'workspace' | 'settings' | 'narrative' | 'story-create' | 'story-workspace'
 
 interface AppState {
   page: Page
   characters: CharacterListItem[]
   activeCharacter: CharacterRecord | null
+  stories: StoryListItem[]
+  activeStory: StoryRecord | null
   loading: boolean
   notice: { kind: 'success' | 'error' | 'info'; text: string } | null
   setPage: (page: Page) => void
@@ -14,6 +17,9 @@ interface AppState {
   refreshCharacters: () => Promise<void>
   openCharacter: (id: string) => Promise<void>
   setActiveCharacter: (character: CharacterRecord | null) => void
+  refreshStories: () => Promise<void>
+  openStory: (id: string) => Promise<void>
+  setActiveStory: (story: StoryRecord | null) => void
 }
 
 function readableError(error: unknown): string {
@@ -25,6 +31,8 @@ export const useAppStore = create<AppState>((set) => ({
   page: 'home',
   characters: [],
   activeCharacter: null,
+  stories: [],
+  activeStory: null,
   loading: false,
   notice: null,
   setPage: (page) => set({ page }),
@@ -53,7 +61,29 @@ export const useAppStore = create<AppState>((set) => ({
       set({ loading: false })
     }
   },
-  setActiveCharacter: (activeCharacter) => set({ activeCharacter })
+  setActiveCharacter: (activeCharacter) => set({ activeCharacter }),
+  refreshStories: async () => {
+    set({ loading: true })
+    try {
+      set({ stories: await window.jingciyuan.narrative.list() })
+    } catch (error) {
+      set({ notice: { kind: 'error', text: readableError(error) } })
+    } finally {
+      set({ loading: false })
+    }
+  },
+  openStory: async (id) => {
+    set({ loading: true })
+    try {
+      const activeStory = await window.jingciyuan.narrative.get(id)
+      set({ activeStory, page: 'story-workspace' })
+    } catch (error) {
+      set({ notice: { kind: 'error', text: readableError(error) } })
+    } finally {
+      set({ loading: false })
+    }
+  },
+  setActiveStory: (activeStory) => set({ activeStory })
 }))
 
 export { readableError }

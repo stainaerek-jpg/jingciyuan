@@ -49,4 +49,16 @@ describe('SQLite character persistence', () => {
     expect(duplicate.name).toBe('原角色 副本')
     expect(duplicate.stages[0].answers.origin).toBe('一句描述')
   })
+
+  it('persists extended OpenAI-compatible provider settings without exposing the key', () => {
+    database = new AppDatabase(':memory:')
+    const saved = database.saveApiProfile({ providerName: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-flash',
+      timeoutMs: 30000, maxTokens: 2400, temperature: 0.4, streamEnabled: true,
+      customHeaders: { 'X-Project': 'mirror-world' }, systemPromptVersion: 'brand-v2', enabled: true, isDefault: true },
+    'encrypted-value', '1234')
+    expect(saved.keyMask).toBe('••••••••••••1234')
+    expect(saved.customHeaders).toEqual({ 'X-Project': 'mirror-world' })
+    expect(saved.streamEnabled).toBe(true)
+    expect(saved.systemPromptVersion).toBe('brand-v2')
+  })
 })

@@ -50,6 +50,9 @@ interface ApiProfileRow {
   timeout_ms: number
   max_tokens: number
   temperature: number
+  stream_enabled: number
+  custom_headers_json: string
+  system_prompt_version: string
   enabled: number
   is_default: number
   last_test_status: 'untested' | 'success' | 'failed'
@@ -155,6 +158,16 @@ export class AppDatabase {
       CREATE INDEX IF NOT EXISTS idx_characters_updated ON characters(updated_at DESC);
       CREATE INDEX IF NOT EXISTS idx_stages_character ON character_stages(character_id);
     `)
+    const columns = this.db.prepare("PRAGMA table_info('api_profiles')").all() as unknown as Array<{ name: string }>
+    if (!columns.some((column) => column.name === 'stream_enabled')) {
+      this.db.exec("ALTER TABLE api_profiles ADD COLUMN stream_enabled INTEGER NOT NULL DEFAULT 0")
+    }
+    if (!columns.some((column) => column.name === 'custom_headers_json')) {
+      this.db.exec("ALTER TABLE api_profiles ADD COLUMN custom_headers_json TEXT NOT NULL DEFAULT '{}'")
+    }
+    if (!columns.some((column) => column.name === 'system_prompt_version')) {
+      this.db.exec("ALTER TABLE api_profiles ADD COLUMN system_prompt_version TEXT NOT NULL DEFAULT 'v1'")
+    }
   }
 
   createCharacter(input: CreateCharacterInput): CharacterRecord {
@@ -361,17 +374,21 @@ export class AppDatabase {
       if (input.isDefault) this.db.prepare('UPDATE api_profiles SET is_default = 0').run()
       this.db.prepare(`INSERT INTO api_profiles
         (id, provider_name, base_url, encrypted_api_key, key_suffix, model, timeout_ms, max_tokens,
-         temperature, enabled, is_default, last_test_status, last_test_message, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'untested', '', ?, ?)
+         temperature, stream_enabled, custom_headers_json, system_prompt_version, enabled, is_default,
+         last_test_status, last_test_message, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'untested', '', ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           provider_name = excluded.provider_name, base_url = excluded.base_url,
           encrypted_api_key = excluded.encrypted_api_key, key_suffix = excluded.key_suffix,
           model = excluded.model, timeout_ms = excluded.timeout_ms, max_tokens = excluded.max_tokens,
-          temperature = excluded.temperature, enabled = excluded.enabled, is_default = excluded.is_default,
+          temperature = excluded.temperature, stream_enabled = excluded.stream_enabled,
+          custom_headers_json = excluded.custom_headers_json, system_prompt_version = excluded.system_prompt_version,
+          enabled = excluded.enabled, is_default = excluded.is_default,
           last_test_status = 'untested', last_test_message = '', updated_at = excluded.updated_at`)
         .run(
           id, input.providerName, input.baseUrl.replace(/\/+$/, ''), storedKey,
           storedSuffix, input.model, input.timeoutMs, input.maxTokens, input.temperature,
+          input.streamEnabled ? 1 : 0, JSON.stringify(input.customHeaders), input.systemPromptVersion,
           input.enabled ? 1 : 0, input.isDefault ? 1 : 0, existing?.created_at ?? timestamp, timestamp
         )
     })
@@ -400,6 +417,9 @@ export class AppDatabase {
       timeoutMs: row.timeout_ms,
       maxTokens: row.max_tokens,
       temperature: row.temperature,
+      streamEnabled: Boolean(row.stream_enabled),
+      customHeaders: parseJson(row.custom_headers_json, {}),
+      systemPromptVersion: row.system_prompt_version,
       enabled: Boolean(row.enabled),
       isDefault: Boolean(row.is_default),
       lastTestStatus: row.last_test_status,

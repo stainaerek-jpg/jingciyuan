@@ -17,6 +17,11 @@ export interface ProviderAdapter {
   complete(request: ProviderRequest): Promise<unknown>
 }
 
+export interface ProviderRawResponse {
+  value: unknown
+  rawContent: string
+}
+
 function chatEndpoint(baseUrl: string): string {
   const base = baseUrl.replace(/\/+$/, '')
   return base.endsWith('/chat/completions') ? base : `${base}/chat/completions`
@@ -46,15 +51,23 @@ function extractJson(content: string): unknown {
 }
 
 export class OpenAiCompatibleAdapter implements ProviderAdapter {
-  async complete({ profile, apiKey, system, user }: ProviderRequest): Promise<unknown> {
+  async complete(request: ProviderRequest): Promise<unknown> {
+    return (await this.completeWithRaw(request)).value
+  }
+
+  async completeWithRaw({ profile, apiKey, system, user }: ProviderRequest): Promise<ProviderRawResponse> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), profile.timeout_ms)
     try {
+      const customHeaders = (() => {
+        try { return JSON.parse(profile.custom_headers_json || '{}') as Record<string, string> } catch { return {} }
+      })()
       // Electron's Chromium network stack honors the user's Windows/session
       // proxy configuration. Node's global fetch does not reliably do so.
       const response = await net.fetch(chatEndpoint(profile.base_url), {
         method: 'POST',
         headers: {
+          ...customHeaders,
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`
         },
@@ -66,7 +79,8 @@ export class OpenAiCompatibleAdapter implements ProviderAdapter {
           ],
           temperature: profile.temperature,
           max_tokens: profile.max_tokens,
-          response_format: { type: 'json_object' }
+          response_format: { type: 'json_object' },
+          stream: false
         }),
         signal: controller.signal
       })
@@ -84,7 +98,7 @@ export class OpenAiCompatibleAdapter implements ProviderAdapter {
       const body = JSON.parse(rawText) as { choices?: Array<{ message?: { content?: string } }> }
       const content = body.choices?.[0]?.message?.content
       if (!content) throw new Error('响应中没有 choices[0].message.content。')
-      return extractJson(content)
+      return { value: extractJson(content), rawContent: content }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') throw new Error(`请求超过 ${profile.timeout_ms} ms，已取消。`)
       throw new Error(publicError(error))

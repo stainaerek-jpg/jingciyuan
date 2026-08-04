@@ -75,6 +75,9 @@ export const saveApiProfileSchema = z.object({
   timeoutMs: z.number().int().min(1000).max(300000),
   maxTokens: z.number().int().min(64).max(32768),
   temperature: z.number().min(0).max(2),
+  streamEnabled: z.boolean().default(false),
+  customHeaders: z.record(z.string().max(200), z.string().max(5000)).default({}),
+  systemPromptVersion: z.string().trim().min(1).max(100).default('v1'),
   enabled: z.boolean(),
   isDefault: z.boolean()
 })

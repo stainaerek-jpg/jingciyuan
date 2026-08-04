@@ -2,13 +2,19 @@ import { app, BrowserWindow, dialog, ipcMain, safeStorage, session, type IpcMain
 import { join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { aiAssistSchema, createCharacterSchema, saveApiProfileSchema, saveStageSchema } from '../shared/schemas'
+import { createStorySchema, saveImpactSchema, savePromptSchema, saveStoryboardSchema, saveStorySchema, storyAiInputSchema, storyRouteSchema } from '../shared/story-schemas'
 import type { AiAssistInput, CreateCharacterInput, SaveApiProfileInput, SaveStageInput } from '../shared/types'
+import type { CreateStoryInput, SaveCharacterImpactInput, SaveStoryboardInput, SaveStoryInput, StoryAiInput, StoryAiTask, StoryFilters, StoryTaskRoute } from '../shared/story-types'
 import { assistWithFallback, encryptApiKey, OpenAiCompatibleAdapter, publicError, testProfile } from './ai'
 import { AppDatabase } from './database'
-import { characterToMarkdown } from './exporter'
+import { characterToMarkdown, handoffToMarkdown, storyToMarkdown, storyToPrintableHtml } from './exporter'
+import { NarrativeAiService, storyAiErrorDetails } from './story-ai'
+import { StoryDatabase } from './story-database'
 
 let database: AppDatabase
 const adapter = new OpenAiCompatibleAdapter()
+const narrativeAi = new NarrativeAiService(adapter)
+let storyDatabase: StoryDatabase
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -109,12 +115,73 @@ function registerIpc(): void {
     database.saveAiResult(input.characterId, input.stageId, JSON.stringify(response.result))
     return response
   })
+
+  secureHandle('narrative:overview', () => storyDatabase.overview())
+  secureHandle('narrative:list', (filters?: StoryFilters) => storyDatabase.listStories(filters))
+  secureHandle('narrative:get', (id: string) => storyDatabase.getStory(id))
+  secureHandle('narrative:create', (raw: CreateStoryInput) => storyDatabase.createStory(createStorySchema.parse(raw)))
+  secureHandle('narrative:save', (raw: SaveStoryInput) => storyDatabase.saveStory(saveStorySchema.parse(raw)))
+  secureHandle('narrative:delete', (id: string) => storyDatabase.deleteStory(id))
+  secureHandle('narrative:save-impact', (raw: SaveCharacterImpactInput) => storyDatabase.saveImpact(saveImpactSchema.parse(raw)))
+  secureHandle('narrative:save-storyboard', (raw: SaveStoryboardInput) => storyDatabase.saveStoryboard(saveStoryboardSchema.parse(raw)))
+  secureHandle('narrative:generate-handoff', (storyId: string) => storyDatabase.generateHandoff(storyId))
+  secureHandle('narrative:restore-version', (storyId: string, versionId: string) => storyDatabase.restoreVersion(storyId, versionId))
+  secureHandle('narrative:copy-version', (storyId: string, versionId: string) => storyDatabase.copyVersion(storyId, versionId))
+  secureHandle('narrative:export', async (storyId: string, format: 'markdown' | 'json' | 'html') => {
+    const story = storyDatabase.getStory(storyId)
+    const extension = format === 'markdown' ? 'md' : format
+    const result = await dialog.showSaveDialog({
+      title: story.handoff ? '导出制作交接包' : '导出故事档案',
+      defaultPath: `${story.storyNumber}-${story.title}.${extension}`,
+      filters: [{ name: format === 'markdown' ? 'Markdown' : format === 'html' ? '可打印 HTML' : 'JSON', extensions: [extension] }]
+    })
+    if (result.canceled || !result.filePath) return { canceled: true }
+    const content = format === 'json' ? JSON.stringify(story.handoff?.content ?? story, null, 2)
+      : format === 'html' ? storyToPrintableHtml(story)
+        : story.handoff ? handoffToMarkdown(story) : storyToMarkdown(story)
+    await writeFile(result.filePath, content, 'utf8')
+    return { canceled: false, filePath: result.filePath }
+  })
+  secureHandle('narrative:run-ai', async (raw: StoryAiInput) => {
+    const input = storyAiInputSchema.parse(raw)
+    const story = storyDatabase.getStory(input.storyId)
+    const routedId = storyDatabase.profileForTask(input.taskType)
+    const profile = routedId ? database.getApiProfile(routedId) : database.getDefaultApiProfile()
+    const prompt = storyDatabase.getPrompt(input.taskType)
+    if (!profile || !profile.enabled) {
+      const record = storyDatabase.saveAiRecord({ storyId: story.id, taskType: input.taskType, providerName: '未配置', model: '',
+        promptVersion: `v${prompt.version}`, success: false, accepted: false, written: false, rawOutput: '', errorMessage: '没有启用可用的模型配置。' })
+      return { success: false, record, repaired: false, preview: [], error: '没有启用可用的模型配置；手写流程仍可继续。' }
+    }
+    try {
+      const response = await narrativeAi.run(story, input, profile, prompt)
+      const record = storyDatabase.saveAiRecord({ storyId: story.id, taskType: input.taskType, providerName: profile.provider_name,
+        model: profile.model, promptVersion: `${profile.system_prompt_version}/story-v${prompt.version}`, success: true,
+        accepted: false, written: false, rawOutput: response.rawOutput, errorMessage: '' })
+      return { success: true, result: response.result, record, repaired: response.repaired, preview: response.preview }
+    } catch (error) {
+      const details = storyAiErrorDetails(error)
+      const record = storyDatabase.saveAiRecord({ storyId: story.id, taskType: input.taskType, providerName: profile.provider_name,
+        model: profile.model, promptVersion: `${profile.system_prompt_version}/story-v${prompt.version}`, success: false,
+        accepted: false, written: false, rawOutput: details.rawOutput, errorMessage: details.message })
+      return { success: false, record, repaired: false, preview: details.preview, error: details.message }
+    }
+  })
+  secureHandle('narrative:set-ai-decision', (recordId: string, accepted: boolean, written: boolean) => storyDatabase.setAiDecision(recordId, accepted, written))
+  secureHandle('narrative:routes', () => storyDatabase.listRoutes())
+  secureHandle('narrative:save-route', (raw: StoryTaskRoute) => storyDatabase.saveRoute(storyRouteSchema.parse(raw)))
+  secureHandle('narrative:prompts', () => storyDatabase.listPrompts())
+  secureHandle('narrative:save-prompt', (taskType: StoryAiTask, content: string) => {
+    const input = savePromptSchema.parse({ taskType, content })
+    return storyDatabase.savePrompt(input.taskType, input.content)
+  })
 }
 
 app.whenReady().then(() => {
   app.setAppUserModelId('cn.jingciyuan.charactercreator')
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false))
   database = new AppDatabase(join(app.getPath('userData'), 'jingciyuan.sqlite'))
+  storyDatabase = new StoryDatabase(database.path, database)
   registerIpc()
   createWindow()
   app.on('activate', () => {
@@ -130,5 +197,6 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  storyDatabase?.close()
   database?.close()
 })
