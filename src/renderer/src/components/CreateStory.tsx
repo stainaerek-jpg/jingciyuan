@@ -23,13 +23,13 @@ export function CreateStory(): React.JSX.Element {
   const [selected, setSelected] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => { void window.jingciyuan.characters.list().then(setCharacters) }, [])
+  useEffect(() => { void window.yuguangli.characters.list().then(setCharacters) }, [])
   const canContinue = useMemo(() => step === 0 || (step === 1 && title.trim() && (entryType !== 'continue_character' || selected.length > 0)) || step === 2, [step, title, entryType, selected])
 
   const create = async (): Promise<void> => {
     setSaving(true)
     try {
-      const story = await window.jingciyuan.narrative.create({ title, entryType, initialIdea, activityType, plannedPublishAt, targetAudience, desiredEmotion, characterIds: selected })
+      const story = await window.yuguangli.narrative.create({ title, entryType, initialIdea, activityType, plannedPublishAt, targetAudience, desiredEmotion, characterIds: selected })
       await openStory(story.id)
       setNotice({ kind: 'success', text: '故事项目已保存到本地，可以随时退出后继续。' })
     } catch (error) {

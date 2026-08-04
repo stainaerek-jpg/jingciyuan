@@ -25,7 +25,7 @@ export function CreateCharacter(): React.JSX.Element {
     const input: CreateCharacterInput = { name, entryType, seedText, spiritTheme, visualKeywords, imagePath, sourceCharacterId }
     setSaving(true)
     try {
-      const character = await window.jingciyuan.characters.create(input)
+      const character = await window.yuguangli.characters.create(input)
       setActiveCharacter(character)
       await refreshCharacters()
       setPage('workspace')

@@ -18,7 +18,7 @@ export function Home(): React.JSX.Element {
 
   const duplicate = async (id: string): Promise<void> => {
     try {
-      const copy = await window.jingciyuan.characters.duplicate(id)
+      const copy = await window.yuguangli.characters.duplicate(id)
       await refreshCharacters()
       setNotice({ kind: 'success', text: `已创建“${copy.name}”。` })
     } catch (error) {
@@ -29,7 +29,7 @@ export function Home(): React.JSX.Element {
   const remove = async (id: string, name: string): Promise<void> => {
     if (!window.confirm(`确定删除“${name}”吗？该操作无法在应用内撤销。`)) return
     try {
-      await window.jingciyuan.characters.delete(id)
+      await window.yuguangli.characters.delete(id)
       await refreshCharacters()
       setNotice({ kind: 'success', text: '角色已删除。' })
     } catch (error) {
@@ -39,7 +39,7 @@ export function Home(): React.JSX.Element {
 
   const exportCharacter = async (id: string): Promise<void> => {
     try {
-      const result = await window.jingciyuan.characters.export(id, 'markdown')
+      const result = await window.yuguangli.characters.export(id, 'markdown')
       if (!result.canceled) setNotice({ kind: 'success', text: `已导出到 ${result.filePath}` })
     } catch (error) {
       setNotice({ kind: 'error', text: readableError(error) })
@@ -50,7 +50,7 @@ export function Home(): React.JSX.Element {
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">LOCAL CHARACTER STUDIO</p>
+          <p className="eyebrow">YUGUANGLI · CHARACTER STUDIO</p>
           <h1>让角色一层一层地长出来</h1>
           <p>固定结构守住设定，AI 只在需要时协助。所有正式角色数据保存在本机。</p>
         </div>

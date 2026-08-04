@@ -10,6 +10,7 @@ import { AppDatabase } from './database'
 import { characterToMarkdown, handoffToMarkdown, storyToMarkdown, storyToPrintableHtml } from './exporter'
 import { NarrativeAiService, storyAiErrorDetails } from './story-ai'
 import { StoryDatabase } from './story-database'
+import { BRAND, CHARACTER_PRODUCT_NAME } from '../shared/brand'
 
 let database: AppDatabase
 const adapter = new OpenAiCompatibleAdapter()
@@ -18,6 +19,7 @@ let storyDatabase: StoryDatabase
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
+    title: CHARACTER_PRODUCT_NAME,
     width: 1440,
     height: 900,
     minWidth: 1080,
@@ -82,7 +84,7 @@ function registerIpc(): void {
         : [{ name: 'JSON', extensions: ['json'] }]
     })
     if (result.canceled || !result.filePath) return { canceled: true }
-    const content = format === 'markdown' ? characterToMarkdown(character) : JSON.stringify(character, null, 2)
+    const content = format === 'markdown' ? characterToMarkdown(character) : JSON.stringify({ ...character, brand: BRAND.nameZh, brandId: BRAND.slug }, null, 2)
     await writeFile(result.filePath, content, 'utf8')
     return { canceled: false, filePath: result.filePath }
   })
@@ -136,7 +138,7 @@ function registerIpc(): void {
       filters: [{ name: format === 'markdown' ? 'Markdown' : format === 'html' ? '可打印 HTML' : 'JSON', extensions: [extension] }]
     })
     if (result.canceled || !result.filePath) return { canceled: true }
-    const content = format === 'json' ? JSON.stringify(story.handoff?.content ?? story, null, 2)
+    const content = format === 'json' ? JSON.stringify({ ...(story.handoff?.content ?? story), brand: BRAND.nameZh, brandId: BRAND.slug }, null, 2)
       : format === 'html' ? storyToPrintableHtml(story)
         : story.handoff ? handoffToMarkdown(story) : storyToMarkdown(story)
     await writeFile(result.filePath, content, 'utf8')

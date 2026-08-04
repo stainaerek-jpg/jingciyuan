@@ -166,7 +166,7 @@ export interface AppSnapshot {
   encryptionAvailable: boolean
 }
 
-export interface JingciyuanApi {
+export interface YuguangliApi {
   app: {
     snapshot: () => Promise<AppSnapshot>
   }
@@ -191,3 +191,6 @@ export interface JingciyuanApi {
   }
   narrative: import('./story-types').NarrativeApi
 }
+
+/** @deprecated 仅为已发布版本的 preload 兼容层保留。 */
+export type JingciyuanApi = YuguangliApi

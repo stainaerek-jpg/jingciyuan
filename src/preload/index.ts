@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { JingciyuanApi } from '../shared/types'
+import type { YuguangliApi } from '../shared/types'
 
-const api: JingciyuanApi = {
+const api: YuguangliApi = {
   app: {
     snapshot: () => ipcRenderer.invoke('app:snapshot')
   },
@@ -46,4 +46,6 @@ const api: JingciyuanApi = {
   }
 }
 
+contextBridge.exposeInMainWorld('yuguangli', api)
+// 已发布版本使用该名称；保留别名以避免旧 Renderer 或外部自动化失效。
 contextBridge.exposeInMainWorld('jingciyuan', api)

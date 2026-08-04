@@ -7,6 +7,7 @@ import { CreateStory } from './components/CreateStory'
 import { NarrativeHome } from './components/NarrativeHome'
 import { StoryWorkspace } from './components/StoryWorkspace'
 import { useAppStore } from './store'
+import { BRAND } from '../../shared/brand'
 
 export function App(): React.JSX.Element {
   const { page, notice, setPage, refreshCharacters, refreshStories } = useAppStore()
@@ -20,12 +21,12 @@ export function App(): React.JSX.Element {
     <div className="app-shell">
       <header className="app-header">
         <button className="brand" onClick={() => setPage('home')} aria-label="返回角色首页">
-          <span className="brand-mark">镜</span>
-          <span><strong>镜次元</strong><small>角色创建器</small></span>
+          <span className="brand-mark">余</span>
+          <span><strong>{BRAND.nameZh}</strong><small>角色生成器</small></span>
         </button>
         <nav>
           <button className={page === 'home' ? 'nav-active' : ''} onClick={() => setPage('home')}>角色</button>
-          <button className={['narrative', 'story-create', 'story-workspace'].includes(page) ? 'nav-active' : ''} onClick={() => setPage('narrative')}>品牌叙事</button>
+          <button className={['narrative', 'story-create', 'story-workspace'].includes(page) ? 'nav-active' : ''} onClick={() => setPage('narrative')}>故事工坊</button>
           <button className={page === 'settings' ? 'nav-active' : ''} onClick={() => setPage('settings')}>模型设置</button>
         </nav>
       </header>

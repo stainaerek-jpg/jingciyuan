@@ -14,9 +14,9 @@ export function NarrativeHome(): React.JSX.Element {
   const [archive, setArchive] = useState<StoryListItem[]>(stories)
   const [records, setRecords] = useState<StoryRecord[]>([])
 
-  useEffect(() => { void window.jingciyuan.narrative.overview().then(setOverview) }, [stories])
-  useEffect(() => { if (view === 'archive') void window.jingciyuan.narrative.list(filters).then(setArchive).catch((error) => setNotice({ kind: 'error', text: readableError(error) })) }, [view, filters, setNotice])
-  useEffect(() => { if (['growth','map'].includes(view) && records.length === 0) void Promise.all(stories.map((story) => window.jingciyuan.narrative.get(story.id))).then(setRecords) }, [view, stories, records.length])
+  useEffect(() => { void window.yuguangli.narrative.overview().then(setOverview) }, [stories])
+  useEffect(() => { if (view === 'archive') void window.yuguangli.narrative.list(filters).then(setArchive).catch((error) => setNotice({ kind: 'error', text: readableError(error) })) }, [view, filters, setNotice])
+  useEffect(() => { if (['growth','map'].includes(view) && records.length === 0) void Promise.all(stories.map((story) => window.yuguangli.narrative.get(story.id))).then(setRecords) }, [view, stories, records.length])
 
   const map = useMemo(() => {
     const result = new Map<string, Map<string, StoryListItem[]>>()
@@ -37,7 +37,7 @@ export function NarrativeHome(): React.JSX.Element {
 
   return <section className="narrative-page">
     <div className="narrative-hero">
-      <div><p className="eyebrow">MIRROR WORLD · NARRATIVE</p><h1>镜·界品牌叙事仪表台</h1><p>把模糊任务、角色灵感或一个画面，整理成可进入制作的 30 秒故事与分镜交接方案。</p></div>
+      <div><p className="eyebrow">YUGUANGLI · NARRATIVE</p><h1>余光里·故事工坊</h1><p>把模糊任务、角色灵感或一个画面，整理成可进入制作的 30 秒故事与分镜交接方案。</p></div>
       <button className="primary large" onClick={() => setPage('story-create')}>＋ 新建故事</button>
     </div>
     <nav className="narrative-tabs">{([['home','总览'],['map','叙事地图'],['archive','故事档案库'],['growth','角色成长档案']] as Array<[View,string]>).map(([id,label]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}>{label}</button>)}</nav>

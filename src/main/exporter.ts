@@ -2,6 +2,7 @@ import { STAGES } from '../shared/stages'
 import type { CharacterRecord } from '../shared/types'
 import { STORY_STATUS_LABELS } from '../shared/story-defaults'
 import type { StoryRecord } from '../shared/story-types'
+import { BRAND } from '../shared/brand'
 
 function renderValue(value: unknown): string {
   if (Array.isArray(value)) return value.join('、')
@@ -12,6 +13,8 @@ function renderValue(value: unknown): string {
 export function characterToMarkdown(character: CharacterRecord): string {
   const lines = [
     '---',
+    `brand: ${BRAND.nameZh}`,
+    `brand_id: ${BRAND.slug}`,
     `id: "${character.id}"`,
     `name: "${character.name.replace(/"/g, '\\"')}"`,
     `maturity: ${character.maturity}`,
@@ -51,7 +54,7 @@ function tableCell(value: unknown): string {
 export function storyToMarkdown(story: StoryRecord, handoffOnly = false): string {
   if (handoffOnly && story.handoff) return handoffToMarkdown(story)
   const shots = story.storyboard.shots.map((shot) => `| ${shot.shotNumber} | ${shot.startTime.toFixed(1)}s | ${shot.duration.toFixed(1)}s | ${tableCell(shot.visual)} | ${tableCell(shot.dialogue || shot.narration)} |`).join('\n')
-  return `# ${story.title}
+  return `# ${BRAND.nameZh}｜${story.title}
 
 > ${story.storyNumber} · ${STORY_STATUS_LABELS[story.status]}
 
@@ -91,7 +94,7 @@ ${shots || '| — | — | — | 尚未创建分镜 | — |'}
 
 export function handoffToMarkdown(story: StoryRecord): string {
   const content = story.handoff?.content ?? {}
-  return `# ${story.title} · 制作交接包
+  return `# ${BRAND.nameZh}｜${story.title} · 制作交接包
 
 > 版本 ${story.handoff?.version ?? 0} · ${story.storyNumber}
 
@@ -112,7 +115,7 @@ function escapeHtml(value: string): string {
 
 export function storyToPrintableHtml(story: StoryRecord): string {
   const markdown = story.handoff ? handoffToMarkdown(story) : storyToMarkdown(story)
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escapeHtml(story.title)}</title><style>
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escapeHtml(`${BRAND.nameZh}｜${story.title}`)}</title><style>
   body{font-family:"Microsoft YaHei",sans-serif;color:#262825;max-width:960px;margin:40px auto;line-height:1.7;padding:0 28px}
   h1{border-bottom:2px solid #246458;padding-bottom:12px}h2{margin-top:30px;color:#246458}pre{white-space:pre-wrap;font:inherit}
   @media print{body{margin:0;max-width:none}h2{break-after:avoid}}

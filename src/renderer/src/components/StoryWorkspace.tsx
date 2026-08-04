@@ -55,7 +55,7 @@ export function StoryWorkspace(): React.JSX.Element {
   const [selectedImpactCharacter, setSelectedImpactCharacter] = useState('')
 
   useEffect(() => { if (activeStory) setDraft(cloneStory(activeStory)) }, [activeStory])
-  useEffect(() => { void window.jingciyuan.characters.list().then(setCharacters) }, [])
+  useEffect(() => { void window.yuguangli.characters.list().then(setCharacters) }, [])
   useEffect(() => {
     const defaults: Partial<Record<Section, StoryAiTask>> = { core: 'core_extract', story: 'story_generate', checks: 'story_diagnose', characters: 'impact_generate', product: 'product_independence', storyboard: 'storyboard_generate', handoff: 'handoff_organize' }
     if (defaults[section]) setAiTask(defaults[section]!)
@@ -88,9 +88,9 @@ export function StoryWorkspace(): React.JSX.Element {
     if (draft.readOnly) return draft
     setSaving(true)
     try {
-      const saved = await window.jingciyuan.narrative.save(payload(overrides))
+      const saved = await window.yuguangli.narrative.save(payload(overrides))
       setDraft(cloneStory(saved)); setActiveStory(saved); await refreshStories()
-      if (aiRecordId) { await window.jingciyuan.narrative.setAiDecision(aiRecordId, true, true); setAiRecordId('') }
+      if (aiRecordId) { await window.yuguangli.narrative.setAiDecision(aiRecordId, true, true); setAiRecordId('') }
       setNotice({ kind: 'success', text: message })
       return saved
     } catch (error) { setNotice({ kind: 'error', text: readableError(error) }); return null }
@@ -107,7 +107,7 @@ export function StoryWorkspace(): React.JSX.Element {
   const runAi = async (): Promise<void> => {
     setAiBusy(true); setAiResult(null)
     try {
-      const response = await window.jingciyuan.narrative.runAi({ storyId: draft.id, taskType: aiTask, instruction: aiInput, ...aiPrivacy })
+      const response = await window.yuguangli.narrative.runAi({ storyId: draft.id, taskType: aiTask, instruction: aiInput, ...aiPrivacy })
       setAiRecordId(response.record.id)
       if (!response.success || !response.result) { setNotice({ kind: 'error', text: response.error ?? 'AI 请求失败，现有内容未改变。' }); return }
       setAiResult(response.result)
@@ -122,12 +122,12 @@ export function StoryWorkspace(): React.JSX.Element {
     else if (aiResult.checks.length) update('checks', aiResult.checks)
     else if (aiResult.shots?.length) update('storyboard', { ...draft.storyboard, shots: aiResult.shots.map((partial, index) => normalizeAiShot(partial, index)) })
     else if (aiResult.content) update('storyText', aiResult.content)
-    await window.jingciyuan.narrative.setAiDecision(aiRecordId, true, false)
+    await window.yuguangli.narrative.setAiDecision(aiRecordId, true, false)
     setAiResult(null)
     setNotice({ kind: 'info', text: 'AI 内容已放入可编辑草稿；点击保存后才进入正式内容。' })
   }
 
-  const ignoreAi = async (): Promise<void> => { if (aiRecordId) await window.jingciyuan.narrative.setAiDecision(aiRecordId, false, false); setAiResult(null); setAiRecordId('') }
+  const ignoreAi = async (): Promise<void> => { if (aiRecordId) await window.yuguangli.narrative.setAiDecision(aiRecordId, false, false); setAiResult(null); setAiRecordId('') }
 
   const addCharacter = (id: string): void => {
     const character = characters.find((value) => value.id === id)
@@ -139,28 +139,28 @@ export function StoryWorkspace(): React.JSX.Element {
   }
 
   const saveImpact = async (impact: SaveCharacterImpactInput): Promise<void> => {
-    try { const saved = await window.jingciyuan.narrative.saveImpact(impact); setDraft(cloneStory(saved)); setActiveStory(saved); setNotice({ kind: 'success', text: impact.confirmed ? '角色影响已确认写入成长档案。' : '角色影响草稿已保存。' }) }
+    try { const saved = await window.yuguangli.narrative.saveImpact(impact); setDraft(cloneStory(saved)); setActiveStory(saved); setNotice({ kind: 'success', text: impact.confirmed ? '角色影响已确认写入成长档案。' : '角色影响草稿已保存。' }) }
     catch (error) { setNotice({ kind: 'error', text: readableError(error) }) }
   }
 
   const saveBoard = async (status: 'drafting' | 'confirmed'): Promise<void> => {
-    try { const saved = await window.jingciyuan.narrative.saveStoryboard({ storyId: draft.id, status, shots: draft.storyboard.shots }); setDraft(cloneStory(saved)); setActiveStory(saved); await refreshStories(); setNotice({ kind: 'success', text: status === 'confirmed' ? '分镜已确认并生成版本。' : '分镜草稿已保存。' }) }
+    try { const saved = await window.yuguangli.narrative.saveStoryboard({ storyId: draft.id, status, shots: draft.storyboard.shots }); setDraft(cloneStory(saved)); setActiveStory(saved); await refreshStories(); setNotice({ kind: 'success', text: status === 'confirmed' ? '分镜已确认并生成版本。' : '分镜草稿已保存。' }) }
     catch (error) { setNotice({ kind: 'error', text: readableError(error) }) }
   }
 
   const generateHandoff = async (): Promise<void> => {
-    try { const saved = await window.jingciyuan.narrative.generateHandoff(draft.id); setDraft(cloneStory(saved)); setActiveStory(saved); await refreshStories(); setNotice({ kind: 'success', text: '制作交接包已生成，项目已进入制作并切换为只读档案。' }) }
+    try { const saved = await window.yuguangli.narrative.generateHandoff(draft.id); setDraft(cloneStory(saved)); setActiveStory(saved); await refreshStories(); setNotice({ kind: 'success', text: '制作交接包已生成，项目已进入制作并切换为只读档案。' }) }
     catch (error) { setNotice({ kind: 'error', text: readableError(error) }) }
   }
 
   const restoreVersion = async (versionId: string): Promise<void> => {
     if (!window.confirm('恢复该版本会生成一条新的恢复版本记录，现有历史不会被删除。继续吗？')) return
-    try { const saved = await window.jingciyuan.narrative.restoreVersion(draft.id, versionId); setDraft(cloneStory(saved)); setActiveStory(saved); setNotice({ kind: 'success', text: '历史版本已恢复为新的当前版本。' }) }
+    try { const saved = await window.yuguangli.narrative.restoreVersion(draft.id, versionId); setDraft(cloneStory(saved)); setActiveStory(saved); setNotice({ kind: 'success', text: '历史版本已恢复为新的当前版本。' }) }
     catch (error) { setNotice({ kind: 'error', text: readableError(error) }) }
   }
 
   const copyVersion = async (versionId: string): Promise<void> => {
-    try { const copied = await window.jingciyuan.narrative.copyVersion(draft.id, versionId); await refreshStories(); setActiveStory(copied); setDraft(cloneStory(copied)); setNotice({ kind: 'success', text: '已从历史版本创建新的可编辑故事项目。' }) }
+    try { const copied = await window.yuguangli.narrative.copyVersion(draft.id, versionId); await refreshStories(); setActiveStory(copied); setDraft(cloneStory(copied)); setNotice({ kind: 'success', text: '已从历史版本创建新的可编辑故事项目。' }) }
     catch (error) { setNotice({ kind: 'error', text: readableError(error) }) }
   }
 
@@ -226,7 +226,7 @@ function StoryboardSection({story,total,dragged,setDragged,updateShots,save}:{st
 
 function ShotEditor({shot,index,update,remove,...dragProps}:{shot:StoryboardShot;index:number;update:(shot:StoryboardShot)=>void;remove:()=>void;draggable:boolean;onDragStart:()=>void;onDragOver:(e:React.DragEvent)=>void;onDrop:()=>void}):React.JSX.Element{const[open,setOpen]=useState(index===0);return <article className="shot-editor panel" {...dragProps}><header onClick={()=>setOpen(!open)}><i>⋮⋮</i><strong>镜头 {String(index+1).padStart(2,'0')}</strong><span>{shot.startTime.toFixed(1)}s → {(shot.startTime+shot.duration).toFixed(1)}s</span><p>{shot.visual||'尚未描述画面'}</p><button onClick={(e)=>{e.stopPropagation();remove()}}>删除</button></header>{open&&<div className="shot-fields"><label><span>持续时间（秒）</span><input type="number" min="0.1" step="0.1" value={shot.duration} onChange={(e)=>update({...shot,duration:Number(e.target.value)})}/></label><label><span>景别</span><input value={shot.shotSize} onChange={(e)=>update({...shot,shotSize:e.target.value})}/></label>{([['visual','画面内容'],['scene','场景'],['characters','角色'],['action','角色动作'],['expression','表情'],['cameraMovement','摄像机运动'],['dialogue','台词'],['narration','旁白'],['ambience','环境音'],['soundEffect','音效'],['musicState','音乐状态'],['musicChange','音乐变化节点'],['transition','转场方式'],['productMethod','商品出现方式'],['requiredAssets','所需素材'],['productionNotes','制作备注']] as Array<[keyof StoryboardShot,string]>).map(([key,label])=><label key={key} className={['visual','action','dialogue','productionNotes'].includes(key)?'wide':''}><span>{label}</span><textarea value={String(shot[key]??'')} onChange={(e)=>update({...shot,[key]:e.target.value})}/></label>)}<label className="toggle"><input type="checkbox" checked={shot.productAppears} onChange={(e)=>update({...shot,productAppears:e.target.checked})}/> 商品出现</label></div>}</article>}
 
-function HandoffSection({story,total,generate}:{story:StoryRecord;total:number;generate:()=>void}):React.JSX.Element{return <div className="handoff-page"><div className="handoff-cover panel"><p className="eyebrow">PRODUCTION HANDOFF</p><h2>{story.title}</h2><blockquote>{story.core.statement}</blockquote><dl><div><dt>故事</dt><dd>{story.storyText?'已确认':'缺失'}</dd></div><div><dt>成长写回</dt><dd>{story.impacts.filter((i)=>i.confirmed).length} 条</dd></div><div><dt>分镜</dt><dd>{story.storyboard.shots.length} 镜头 / {total.toFixed(1)} 秒</dd></div><div><dt>状态</dt><dd>{story.handoff?`交接包 v${story.handoff.version}`:'尚未生成'}</dd></div></dl>{!story.handoff&&<button className="primary large" onClick={generate}>生成交接包并进入制作</button>}</div>{story.handoff&&<div className="handoff-actions"><button onClick={()=>void window.jingciyuan.narrative.export(story.id,'markdown')}>导出 Markdown</button><button onClick={()=>void window.jingciyuan.narrative.export(story.id,'json')}>导出 JSON</button><button onClick={()=>void window.jingciyuan.narrative.export(story.id,'html')}>导出可打印 HTML</button></div>}<p className="handoff-boundary">交接完成后，本平台到此结束：不管理绘制、配音、剪辑、音乐、素材生产或发布排期。</p></div>}
+function HandoffSection({story,total,generate}:{story:StoryRecord;total:number;generate:()=>void}):React.JSX.Element{return <div className="handoff-page"><div className="handoff-cover panel"><p className="eyebrow">PRODUCTION HANDOFF</p><h2>{story.title}</h2><blockquote>{story.core.statement}</blockquote><dl><div><dt>故事</dt><dd>{story.storyText?'已确认':'缺失'}</dd></div><div><dt>成长写回</dt><dd>{story.impacts.filter((i)=>i.confirmed).length} 条</dd></div><div><dt>分镜</dt><dd>{story.storyboard.shots.length} 镜头 / {total.toFixed(1)} 秒</dd></div><div><dt>状态</dt><dd>{story.handoff?`交接包 v${story.handoff.version}`:'尚未生成'}</dd></div></dl>{!story.handoff&&<button className="primary large" onClick={generate}>生成交接包并进入制作</button>}</div>{story.handoff&&<div className="handoff-actions"><button onClick={()=>void window.yuguangli.narrative.export(story.id,'markdown')}>导出 Markdown</button><button onClick={()=>void window.yuguangli.narrative.export(story.id,'json')}>导出 JSON</button><button onClick={()=>void window.yuguangli.narrative.export(story.id,'html')}>导出可打印 HTML</button></div>}<p className="handoff-boundary">交接完成后，本平台到此结束：不管理绘制、配音、剪辑、音乐、素材生产或发布排期。</p></div>}
 
 function HistorySection({story,restore,copy}:{story:StoryRecord;restore:(id:string)=>void;copy:(id:string)=>void}):React.JSX.Element{
   const [left,setLeft]=useState(story.versions[0]?.id??'');const [right,setRight]=useState(story.versions[1]?.id??'');

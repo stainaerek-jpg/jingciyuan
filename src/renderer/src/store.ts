@@ -43,7 +43,7 @@ export const useAppStore = create<AppState>((set) => ({
   refreshCharacters: async () => {
     set({ loading: true })
     try {
-      set({ characters: await window.jingciyuan.characters.list() })
+      set({ characters: await window.yuguangli.characters.list() })
     } catch (error) {
       set({ notice: { kind: 'error', text: readableError(error) } })
     } finally {
@@ -53,7 +53,7 @@ export const useAppStore = create<AppState>((set) => ({
   openCharacter: async (id) => {
     set({ loading: true })
     try {
-      const activeCharacter = await window.jingciyuan.characters.get(id)
+      const activeCharacter = await window.yuguangli.characters.get(id)
       set({ activeCharacter, page: 'workspace' })
     } catch (error) {
       set({ notice: { kind: 'error', text: readableError(error) } })
@@ -65,7 +65,7 @@ export const useAppStore = create<AppState>((set) => ({
   refreshStories: async () => {
     set({ loading: true })
     try {
-      set({ stories: await window.jingciyuan.narrative.list() })
+      set({ stories: await window.yuguangli.narrative.list() })
     } catch (error) {
       set({ notice: { kind: 'error', text: readableError(error) } })
     } finally {
@@ -75,7 +75,7 @@ export const useAppStore = create<AppState>((set) => ({
   openStory: async (id) => {
     set({ loading: true })
     try {
-      const activeStory = await window.jingciyuan.narrative.get(id)
+      const activeStory = await window.yuguangli.narrative.get(id)
       set({ activeStory, page: 'story-workspace' })
     } catch (error) {
       set({ notice: { kind: 'error', text: readableError(error) } })

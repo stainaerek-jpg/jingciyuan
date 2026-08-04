@@ -1,10 +1,12 @@
 /// <reference types="vite/client" />
 
-import type { JingciyuanApi } from '../../shared/types'
+import type { YuguangliApi } from '../../shared/types'
 
 declare global {
   interface Window {
-    jingciyuan: JingciyuanApi
+    yuguangli: YuguangliApi
+    /** @deprecated 旧版兼容入口。 */
+    jingciyuan: YuguangliApi
   }
 }
 

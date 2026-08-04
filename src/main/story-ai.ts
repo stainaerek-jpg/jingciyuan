@@ -56,7 +56,7 @@ export class NarrativeAiService {
   ): Promise<{ result: StoryAiResult; rawOutput: string; repaired: boolean; preview: string[] }> {
     const apiKey = decryptApiKey(profile)
     const { context, preview } = buildContext(story, input)
-    const system = `你是“镜·界品牌叙事仪表台”的受限协作模型。固定流程、状态和最终决定权属于用户。
+    const system = `你是“余光里·故事工坊”的受限协作模型。固定流程、状态和最终决定权属于用户。
 故事必须能脱离商品独立成立；商品不能解决人物精神问题；单条目标时长不超过 30 秒。
 当前任务：${prompt.content}
 ${OUTPUT_CONTRACT}`

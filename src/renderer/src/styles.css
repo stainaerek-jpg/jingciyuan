@@ -265,7 +265,7 @@ textarea { resize: vertical; }
   .entry-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* 镜·界品牌叙事仪表台 */
+/* 余光里故事工坊 */
 .narrative-page { max-width: 1260px; margin: 0 auto; }
 .narrative-hero { min-height: 170px; display: flex; align-items: center; justify-content: space-between; gap: 40px; margin: -10px 0 20px; padding: 28px 32px; color: #f5f2eb; background: radial-gradient(circle at 82% 20%, rgba(100,157,141,.34), transparent 30%), linear-gradient(135deg,#242825,#39433e); border-radius: 24px; overflow: hidden; }
 .narrative-hero h1 { margin: 0; font-size: 34px; letter-spacing: -.04em; }

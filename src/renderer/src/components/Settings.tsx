@@ -37,10 +37,10 @@ export function Settings(): React.JSX.Element {
   const load = async (): Promise<void> => {
     try {
       const [nextProfiles, nextSnapshot, nextRoutes, nextPrompts] = await Promise.all([
-        window.jingciyuan.settings.list(),
-        window.jingciyuan.app.snapshot(),
-        window.jingciyuan.narrative.routes(),
-        window.jingciyuan.narrative.prompts()
+        window.yuguangli.settings.list(),
+        window.yuguangli.app.snapshot(),
+        window.yuguangli.narrative.routes(),
+        window.yuguangli.narrative.prompts()
       ])
       setProfiles(nextProfiles)
       setSnapshot(nextSnapshot)
@@ -91,7 +91,7 @@ export function Settings(): React.JSX.Element {
       }
       const payload = { ...form, customHeaders: parsedHeaders as Record<string, string> }
       if (!payload.apiKey) delete payload.apiKey
-      const saved = await window.jingciyuan.settings.save(payload)
+      const saved = await window.yuguangli.settings.save(payload)
       await load()
       edit(saved)
       setNotice({ kind: 'success', text: '模型配置已安全保存。请运行连接测试确认兼容性。' })
@@ -106,7 +106,7 @@ export function Settings(): React.JSX.Element {
   const test = async (id: string): Promise<void> => {
     setTestingId(id)
     try {
-      const result = await window.jingciyuan.settings.test(id)
+      const result = await window.yuguangli.settings.test(id)
       await load()
       setNotice({ kind: result.success ? 'success' : 'error', text: result.message })
     } catch (error) {
@@ -119,7 +119,7 @@ export function Settings(): React.JSX.Element {
   const remove = async (profile: ApiProfilePublic): Promise<void> => {
     if (!window.confirm(`删除模型配置“${profile.providerName} / ${profile.model}”？`)) return
     try {
-      await window.jingciyuan.settings.delete(profile.id)
+      await window.yuguangli.settings.delete(profile.id)
       await load()
       if (editing === profile.id) reset()
       setNotice({ kind: 'success', text: '模型配置已删除。应用仍可使用基础引导模式。' })
@@ -182,11 +182,11 @@ export function Settings(): React.JSX.Element {
       </div>
       <section className="task-routing panel">
         <div><p className="eyebrow">NARRATIVE AI ROUTING</p><h2>叙事任务模型路由</h2><p>留空时使用默认模型。不同任务拥有独立提示词模板与版本记录。</p></div>
-        <div className="route-grid">{Object.entries(STORY_AI_TASK_LABELS).map(([taskType, label]) => <label key={taskType}><span>{label}</span><select value={routes.find((route) => route.taskType === taskType)?.profileId ?? ''} onChange={async (event) => { const route = { taskType: taskType as StoryTaskRoute['taskType'], profileId: event.target.value }; await window.jingciyuan.narrative.saveRoute(route); setRoutes((current) => [...current.filter((item) => item.taskType !== route.taskType), route]); setNotice({ kind: 'success', text: `${label}的模型路由已保存。` }) }}><option value="">使用默认模型</option>{profiles.filter((profile) => profile.enabled).map((profile) => <option key={profile.id} value={profile.id}>{profile.providerName} / {profile.model}</option>)}</select></label>)}</div>
+        <div className="route-grid">{Object.entries(STORY_AI_TASK_LABELS).map(([taskType, label]) => <label key={taskType}><span>{label}</span><select value={routes.find((route) => route.taskType === taskType)?.profileId ?? ''} onChange={async (event) => { const route = { taskType: taskType as StoryTaskRoute['taskType'], profileId: event.target.value }; await window.yuguangli.narrative.saveRoute(route); setRoutes((current) => [...current.filter((item) => item.taskType !== route.taskType), route]); setNotice({ kind: 'success', text: `${label}的模型路由已保存。` }) }}><option value="">使用默认模型</option>{profiles.filter((profile) => profile.enabled).map((profile) => <option key={profile.id} value={profile.id}>{profile.providerName} / {profile.model}</option>)}</select></label>)}</div>
       </section>
       <section className="prompt-settings panel">
         <div><p className="eyebrow">PROMPT VERSIONS</p><h2>叙事提示词模板</h2><p>每次保存都会生成新版本。恢复旧内容也会生成一个新的当前版本，不删除历史。</p></div>
-        <div className="prompt-editor-grid"><aside>{Object.entries(STORY_AI_TASK_LABELS).map(([id,label]) => <button key={id} className={selectedPrompt === id ? 'active' : ''} onClick={() => { setSelectedPrompt(id as StoryAiTask); setPromptText(prompts.find((prompt) => prompt.taskType === id)?.content ?? '') }}>{label}<small>v{prompts.find((prompt) => prompt.taskType === id)?.version ?? 1}</small></button>)}</aside><div><textarea value={promptText} onChange={(event) => setPromptText(event.target.value)} /><footer><button className="primary" onClick={async () => { try { const saved = await window.jingciyuan.narrative.savePrompt(selectedPrompt, promptText); setPrompts((current) => [...current.filter((prompt) => prompt.taskType !== selectedPrompt), saved]); setNotice({ kind: 'success', text: `${STORY_AI_TASK_LABELS[selectedPrompt]}提示词已保存为 v${saved.version}。` }) } catch (error) { setNotice({ kind: 'error', text: readableError(error) }) } }}>保存新版本</button></footer><details><summary>查看与恢复历史版本</summary>{prompts.find((prompt) => prompt.taskType === selectedPrompt)?.versions.map((version) => <article key={version.id}><span>v{version.version} · {new Date(version.createdAt).toLocaleString()}</span><button onClick={() => setPromptText(version.content)}>载入到编辑器</button><pre>{version.content}</pre></article>)}</details></div></div>
+        <div className="prompt-editor-grid"><aside>{Object.entries(STORY_AI_TASK_LABELS).map(([id,label]) => <button key={id} className={selectedPrompt === id ? 'active' : ''} onClick={() => { setSelectedPrompt(id as StoryAiTask); setPromptText(prompts.find((prompt) => prompt.taskType === id)?.content ?? '') }}>{label}<small>v{prompts.find((prompt) => prompt.taskType === id)?.version ?? 1}</small></button>)}</aside><div><textarea value={promptText} onChange={(event) => setPromptText(event.target.value)} /><footer><button className="primary" onClick={async () => { try { const saved = await window.yuguangli.narrative.savePrompt(selectedPrompt, promptText); setPrompts((current) => [...current.filter((prompt) => prompt.taskType !== selectedPrompt), saved]); setNotice({ kind: 'success', text: `${STORY_AI_TASK_LABELS[selectedPrompt]}提示词已保存为 v${saved.version}。` }) } catch (error) { setNotice({ kind: 'error', text: readableError(error) }) } }}>保存新版本</button></footer><details><summary>查看与恢复历史版本</summary>{prompts.find((prompt) => prompt.taskType === selectedPrompt)?.versions.map((version) => <article key={version.id}><span>v{version.version} · {new Date(version.createdAt).toLocaleString()}</span><button onClick={() => setPromptText(version.content)}>载入到编辑器</button><pre>{version.content}</pre></article>)}</details></div></div>
       </section>
       <p className="database-path">角色数据库：{snapshot?.databasePath ?? '正在读取…'} · 应用版本 {snapshot?.version ?? '—'}</p>
     </section>

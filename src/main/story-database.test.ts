@@ -21,7 +21,7 @@ afterEach(() => {
 })
 
 function setup(): { characterId: string } {
-  directory = mkdtempSync(join(tmpdir(), 'jingjie-story-'))
+  directory = mkdtempSync(join(tmpdir(), 'yuguangli-story-'))
   const path = join(directory, 'test.sqlite')
   characters = new AppDatabase(path)
   const character = characters.createCharacter({ name: '白榆', entryType: 'sentence', seedText: '习惯把没说完的话写在纸上。' })

@@ -116,6 +116,11 @@ const migrations: Migration[] = [
       CREATE INDEX idx_profit_scenarios_calculation ON profit_scenarios(calculation_id);
       CREATE INDEX idx_profits_updated ON profit_calculations(updated_at DESC);
     `
+  },
+  {
+    version: 2,
+    name: 'migrate_sample_brand_to_yuguangli',
+    sql: `UPDATE products SET brand = '余光里测试品牌' WHERE is_sample = 1 AND brand = '镜库测试品牌';`
   }
 ]
 

@@ -47,7 +47,7 @@ export function Workspace(): React.JSX.Element {
       const status: StageStatus = JSON.stringify(answers) === JSON.stringify(record.confirmed)
         ? record.status
         : 'waiting_confirmation'
-      void window.jingciyuan.characters.saveStage({
+      void window.yuguangli.characters.saveStage({
         characterId: activeCharacter.id,
         stageId,
         answers,
@@ -77,7 +77,7 @@ export function Workspace(): React.JSX.Element {
   }
 
   const savePayload = (status: StageStatus, confirmed: AnswerMap, summary: string) => {
-    return window.jingciyuan.characters.saveStage({
+    return window.yuguangli.characters.saveStage({
       characterId: activeCharacter.id,
       stageId,
       answers,
@@ -114,7 +114,7 @@ export function Workspace(): React.JSX.Element {
       const summary = aiResponse?.result.summary?.trim() || buildBasicSummary(stageId, answers)
       let character = await savePayload('completed', answers, summary)
       if (stageId === 'generation' && typeof answers.finalName === 'string' && answers.finalName.trim() && answers.finalName.trim() !== character.name) {
-        character = await window.jingciyuan.characters.rename(character.id, answers.finalName)
+        character = await window.yuguangli.characters.rename(character.id, answers.finalName)
       }
       setActiveCharacter(character)
       dirtyRef.current = false
@@ -165,7 +165,7 @@ export function Workspace(): React.JSX.Element {
         await savePayload('waiting_confirmation', record.confirmed, record.summary)
         dirtyRef.current = false
       }
-      const response = await window.jingciyuan.ai.assist({
+      const response = await window.yuguangli.ai.assist({
         characterId: activeCharacter.id,
         stageId,
         action,

@@ -1,14 +1,14 @@
 {
   "name": "jingku-business-workbench",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "镜库经营工作台 - 眼镜商品、SKU 方案与利润测算 Windows 本地软件",
+  "description": "余光里经营工作台 - 眼镜商品、SKU 方案与利润测算 Windows 本地软件",
   "main": "out/main/index.js",
-  "author": "镜次元",
+  "author": "余光里",
   "license": "UNLICENSED",
   "scripts": {
     "rebuild:node": "npm rebuild better-sqlite3",
-    "rebuild:electron": "electron-builder install-app-deps",
+    "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
     "predev": "npm run rebuild:electron",
     "dev": "electron-vite dev",
     "prestart": "npm run rebuild:electron",
@@ -30,6 +30,7 @@
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.2.0",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.15.30",
     "@types/react": "^19.1.12",
@@ -44,7 +45,7 @@
   },
   "build": {
     "appId": "cn.jingciyuan.jingkuworkbench",
-    "productName": "镜库经营工作台",
+    "productName": "余光里·经营工作台",
     "electronDist": "node_modules/electron/dist",
     "asar": true,
     "asarUnpack": ["node_modules/better-sqlite3/**/*"],
