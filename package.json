@@ -61,6 +61,7 @@
     },
     "nsis": {
       "artifactName": "${productName}-${version}-${arch}-setup.${ext}",
+      "include": "resources/nsis-brand-compat.nsh",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,

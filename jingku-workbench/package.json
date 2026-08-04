@@ -60,6 +60,7 @@
       "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
     },
     "nsis": {
+      "include": "installer-compat.nsh",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
