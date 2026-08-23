@@ -1,0 +1,43 @@
+{
+  "schema": "ygl-comfy-model-manifest/v1",
+  "selection": {
+    "fastDraft": "FLUX.2 Klein 4B Base",
+    "identityEdit": "Qwen Image Edit 2511 INT8 ConvRot",
+    "textComposition": "YGLBrandLayout deterministic PIL compositor"
+  },
+  "qwenFiles": [
+    {
+      "role": "diffusion_model",
+      "repository": "Comfy-Org/Qwen-Image-Edit_ComfyUI",
+      "file": "split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors",
+      "installedName": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "size": 20499083824,
+      "sha256": "11b5af5ac601821d73930c84846c9a158e67177356daf927ce1c8d10f3963829"
+    },
+    {
+      "role": "text_encoder",
+      "repository": "Comfy-Org/Qwen-Image_ComfyUI",
+      "file": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "installedName": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "size": 9384670680,
+      "sha256": "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4"
+    },
+    {
+      "role": "vae",
+      "repository": "Comfy-Org/Qwen-Image_ComfyUI",
+      "file": "split_files/vae/qwen_image_vae.safetensors",
+      "installedName": "qwen_image_vae.safetensors",
+      "size": 253806246,
+      "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f"
+    }
+  ],
+  "verification": {
+    "required": [
+      "exact byte size",
+      "SHA-256 equals official Hugging Face LFS oid",
+      "valid safetensors header",
+      "ComfyUI object_info lists installed file",
+      "real prompt execution succeeds"
+    ]
+  }
+}

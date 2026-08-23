@@ -1,0 +1,43 @@
+{
+  "schema": "ygl_character_lock_v1",
+  "characterId": "CHR000001",
+  "name": "茉茉（MOMO）",
+  "referenceAuthority": "formal_master_set",
+  "referencePriority": [
+    "momo_master_full",
+    "momo_turnaround",
+    "momo_detail_sheet"
+  ],
+  "immutableIdentity": [
+    "青春女性、18 岁左右的青春感与娇小轻盈比例",
+    "黑棕色长发，内层与发尾带酒红挑染",
+    "酒红或红棕眼睛",
+    "深色细圆形全框眼镜",
+    "左右各一枚几何晶体状酒红发夹，数量、位置和基本轮廓固定",
+    "温柔、活泼、可亲近的轻二次元编辑插画气质"
+  ],
+  "baseOutfit": [
+    "米白荷叶领衬衫",
+    "酒红蝴蝶结与吊坠",
+    "深棕针织短开衫和胸针",
+    "深棕酒红高低裙摆",
+    "腰带、克制链条和深色厚底短靴"
+  ],
+  "allowedChanges": [
+    "表情",
+    "姿势",
+    "场景",
+    "经人工批准的企划服装"
+  ],
+  "prohibitedDrift": [
+    "男性化、成熟御姐化或明显换脸",
+    "短发、发色改变、眼睛变色",
+    "眼镜或发夹缺失、发夹数量改变",
+    "随机文字、眼睛图标、伪 Logo、水印或装饰符号堆叠"
+  ],
+  "governance": {
+    "generatedOutputsDefaultStatus": "draft",
+    "humanApprovalRequired": true,
+    "aiMayChangeAssetOrCampaignStatus": false
+  }
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.log
+*.err.log
+test-output/
+
+# Machine-local ComfyUI configuration. Commit the adjacent example instead.
+extra_model_paths.yaml
+
+# Private permanent reference assets. Their public contract is documented in
+# reference-pack/README.md; local files remain on disk and outside public Git.
+reference-pack/reference-manifest.json
+reference-pack/momo/*.jpg
+reference-pack/style/*.jpg

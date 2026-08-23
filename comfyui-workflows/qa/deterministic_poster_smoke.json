@@ -1,0 +1,52 @@
+{
+  "schema": "ygl_layout_manifest_v1",
+  "workflowVersion": "ygl-comfy-v1.0.0",
+  "preset": "social_4x5",
+  "canvas": {
+    "width": 1080,
+    "height": 1350
+  },
+  "layout": "editorial_split",
+  "visualPosition": "right",
+  "visualBox": [
+    410,
+    0,
+    1080,
+    1350
+  ],
+  "text": {
+    "title": "课间",
+    "body": "世界，在余光里发生。",
+    "logoZh": "余光里",
+    "logoEn": "YUGUANGLI"
+  },
+  "fontRole": "brand_serif",
+  "palette": {
+    "moon_paper_white": "#F5F1E8",
+    "displaced_blue_violet": "#6B6F9E",
+    "deep_grape_gray": "#5C5563",
+    "sunset_apricot": "#E6A07A",
+    "mist_cherry_gray": "#D8CED1"
+  },
+  "targetColorRatio": {
+    "moon_paper_white": 60,
+    "displaced_blue_violet": 20,
+    "deep_grape_gray": 12,
+    "sunset_apricot": 5,
+    "mist_cherry_gray": 3
+  },
+  "logoRule": "Only deterministic text logo 余光里 / YUGUANGLI is allowed; AI eye and miscellaneous symbols are prohibited.",
+  "status": "draft",
+  "generatedAt": "2026-08-12T16:17:31.201993+00:00",
+  "image": {
+    "filename": "poster_20260812T161731Z_01.png",
+    "width": 1080,
+    "height": 1350,
+    "sha256": "ca8be0ffa36b6b0552710fb213dc30f50486d0ba484a17fd30aeb9b9d75fd0ce"
+  },
+  "governance": {
+    "humanApprovalRequired": true,
+    "autoWriteToVisualOS": false,
+    "conceptEyewearIsSkuFact": false
+  }
+}

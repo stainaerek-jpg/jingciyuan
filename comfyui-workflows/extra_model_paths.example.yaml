@@ -1,0 +1,14 @@
+# Copy this file to extra_model_paths.yaml and replace the placeholder path.
+# The copied file is intentionally ignored because it is machine-specific.
+yuguangli_shared:
+  base_path: D:/path/to/ComfyUI-Shared
+  checkpoints: models/checkpoints
+  clip: models/clip
+  clip_vision: models/clip_vision
+  configs: models/configs
+  controlnet: models/controlnet
+  diffusion_models: models/diffusion_models
+  embeddings: models/embeddings
+  loras: models/loras
+  text_encoders: models/text_encoders
+  vae: models/vae

@@ -1,0 +1,686 @@
+{
+  "id": "13df0d3b-7b7d-4772-92c1-34393369c11a",
+  "revision": 0,
+  "last_node_id": 28,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -720,
+        -620
+      ],
+      "size": [
+        650,
+        420
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "# 余光里参考系统 / Reference System\n\n**人物事实层**：三张母图共同定义茉茉身份；身份锁定，服装仅经人工批准后可变。\n\n**风格参考层**：四张视觉稿只作为构图、光影与色彩参考，不是像素模板。\n\n**禁止事项**：不得生成眼睛图标、虚构 Logo、水印；概念眼镜不得写成真实 SKU。\n\n色彩比例：#F5F1E8 60% / #6B6F9E 20% / #5C5563 12% / #E6A07A 5% / #D8CED1 3%。"
+      ],
+      "title": "余光里参考治理"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -700,
+        -120
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_momo_detail_sheet.jpg",
+        "image"
+      ],
+      "title": "MOMO 细节母图"
+    },
+    {
+      "id": 22,
+      "type": "PreviewImage",
+      "pos": [
+        -350,
+        -120
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "MOMO 细节母图 · 预览"
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        -20,
+        -120
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_momo_turnaround.jpg",
+        "image"
+      ],
+      "title": "MOMO 三视图母图"
+    },
+    {
+      "id": 23,
+      "type": "PreviewImage",
+      "pos": [
+        330,
+        -120
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "MOMO 三视图母图 · 预览"
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        660,
+        -120
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_momo_master_full.jpg",
+        "image"
+      ],
+      "title": "MOMO 主母图"
+    },
+    {
+      "id": 24,
+      "type": "PreviewImage",
+      "pos": [
+        1010,
+        -120
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "MOMO 主母图 · 预览"
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        1340,
+        -120
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_ygl_brand_board.jpg",
+        "image"
+      ],
+      "title": "品牌视觉板"
+    },
+    {
+      "id": 25,
+      "type": "PreviewImage",
+      "pos": [
+        1690,
+        -120
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "品牌视觉板 · 预览"
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        -700,
+        640
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_ygl_product_still_life.jpg",
+        "image"
+      ],
+      "title": "产品静物风格"
+    },
+    {
+      "id": 26,
+      "type": "PreviewImage",
+      "pos": [
+        -350,
+        640
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "产品静物风格 · 预览"
+    },
+    {
+      "id": 7,
+      "type": "LoadImage",
+      "pos": [
+        -20,
+        640
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_ygl_momo_standing_poster.jpg",
+        "image"
+      ],
+      "title": "人物站姿海报风格"
+    },
+    {
+      "id": 27,
+      "type": "PreviewImage",
+      "pos": [
+        330,
+        640
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "人物站姿海报风格 · 预览"
+    },
+    {
+      "id": 8,
+      "type": "LoadImage",
+      "pos": [
+        660,
+        640
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "YGL_ygl_momo_breaktime_poster.jpg",
+        "image"
+      ],
+      "title": "人物课间海报风格"
+    },
+    {
+      "id": 28,
+      "type": "PreviewImage",
+      "pos": [
+        1010,
+        640
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "人物课间海报风格 · 预览"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      22,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      23,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      24,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      6,
+      0,
+      26,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      7,
+      0,
+      27,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      8,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "definitions": {
+    "subgraphs": []
+  },
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        450,
+        300
+      ]
+    }
+  },
+  "version": 0.4
+}

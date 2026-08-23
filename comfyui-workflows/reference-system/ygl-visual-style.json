@@ -1,0 +1,29 @@
+{
+  "schema": "ygl_visual_style_v1",
+  "brandNameZh": "余光里",
+  "brandNameEn": "YUGUANGLI",
+  "textLogoStatus": "current_usable_text_logo",
+  "prohibitedGeneratedMarks": [
+    "眼睛符号",
+    "AI 生成星芒、圆环或随机徽记",
+    "伪 Logo",
+    "未经输入的文字"
+  ],
+  "palette": [
+    { "role": "Field", "name": "月纸白", "hex": "#F5F1E8", "ratio": 60 },
+    { "role": "Subject", "name": "错时蓝紫", "hex": "#6B6F9E", "ratio": 20 },
+    { "role": "Edge", "name": "深葡萄灰", "hex": "#5C5563", "ratio": 12 },
+    { "role": "Glint", "name": "日落杏", "hex": "#E6A07A", "ratio": 5 },
+    { "role": "Transition", "name": "雾樱灰", "hex": "#D8CED1", "ratio": 3 }
+  ],
+  "visualRule": "中心安静 / 边缘发生 / 单点强调",
+  "style": [
+    "柔和自然窗光",
+    "低饱和蓝紫与暖白",
+    "纸张与轻微胶片质感",
+    "大片留白与克制编辑设计",
+    "人物、产品和环境保持呼吸感"
+  ],
+  "referenceStrength": "style_reference_only",
+  "productBoundary": "参考图中的眼镜仅为概念视觉，不构成真实 SKU、材料、结构或佩戴效果事实。"
+}
