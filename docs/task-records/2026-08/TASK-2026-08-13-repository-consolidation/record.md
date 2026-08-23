@@ -39,6 +39,7 @@ not recorded here.
 | `6a8b70fedc7ea08fdf52a1e80eab026f8040fdd2` | BOS 0.7.0 and Visual OS baseline |
 | `7d287b842babb1e52905b4d3996ec61c0a759f0c` | Learning Executor and synthetic migration fixture |
 | `d88cda6837df283ebd3cbcf94df0b8e6b90d8814` | Portable ComfyUI workflows and private-reference boundary |
+| `cde8c50ae7bf09f3d821768da2bfede5e0284f26` | Removal of machine-specific paths from public documentation |
 
 ## Validation evidence
 

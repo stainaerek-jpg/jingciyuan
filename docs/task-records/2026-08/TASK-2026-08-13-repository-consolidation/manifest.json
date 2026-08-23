@@ -31,6 +31,10 @@
     {
       "sha": "d88cda6837df283ebd3cbcf94df0b8e6b90d8814",
       "scope": "comfyui_workflows"
+    },
+    {
+      "sha": "cde8c50ae7bf09f3d821768da2bfede5e0284f26",
+      "scope": "public_path_sanitization"
     }
   ],
   "evidence": {
