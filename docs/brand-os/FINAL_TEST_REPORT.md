@@ -30,7 +30,7 @@ Brand OS V0.1 已作为既有余光里品牌内容中枢的增量升级完成。
 升级前安全备份：
 
 ```text
-C:\Users\Stain\Documents\yuguangli-migration-backups\brand-os-v0.1-20260808\jingciyuan-before-brand-os-0.4.0.sqlite
+Private Backup / brand-os-v0.1-20260808 / jingciyuan-before-brand-os-0.4.0.sqlite
 SHA-256: 1CB627FD24320F441D4A4806B3B2F3B6FB4BC830847655428FA7C62BCEED7616
 ```
 

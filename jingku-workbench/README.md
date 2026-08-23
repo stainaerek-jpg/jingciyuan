@@ -7,7 +7,7 @@
 需要 Windows 10/11、Node.js 22 或更高版本。
 
 ```powershell
-cd C:\Users\Stain\Documents\镜次元\jingku-workbench
+Set-Location .\jingku-workbench
 npm.cmd install
 npm.cmd run dev
 ```

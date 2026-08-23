@@ -8,12 +8,12 @@
 - CHR 分配、角色内容哈希幂等、在线备份、安全恢复和恢复后读取通过；恢复前自动生成安全备份 `BKP-20260804162852-1eb55eb9`。
 - 真实图片 QA 通过：中文文件名、复制导入、SHA-256 完全重复拦截、90% 视觉相似候选、缩略图/预览、标签、SKU、角色关联、追加版本、最佳版本切换、双图并排评审及 SKU 搜索闭环均成功。
 - 图片对比页实机发现滚动容器高度错误；修正 `.app-shell` 高度约束后重新构建、重新打包并验证两张候选可同时选择。
-- QA 后恢复到无测试资产基线；9 个托管测试副本已移入可恢复隔离目录，原始 QA 图片与隔离文件位于 `C:\Users\Stain\Documents\yuguangli-migration-backups\qa-content-hub-20260805`。
+- QA 后恢复到无测试资产基线；9 个托管测试副本已移入可恢复隔离目录，原始 QA 图片与隔离文件位于仓库外的 Private Backup。
 - 经营工作台：4 个测试文件、9 项测试通过；生产构建、Electron 40 ABI 重建、NSIS/portable 打包及最终 `win-unpacked` 实机启动通过，读取商品 10、SKU 20。
 - 两套 NSIS 均识别原当前用户安装目录并完成覆盖升级；安装目录继续使用兼容技术路径 `jingciyuan-character-creator` 与 `jingku-business-workbench`，没有迁移或清空 userData。
 - 从正式安装目录启动后，内容中枢读取角色 1、资产 0；离线数据库复核为角色 1、阶段 8、提示词 13、角色版本 1、`integrity_check=ok`。经营工作台读取商品 10、SKU 20、库存 840；离线复核供应商 1、余光里测试品牌样本 10、`integrity_check=ok`。
 - 桌面与开始菜单仅保留“余光里品牌内容中枢”“余光里·经营工作台”快捷方式；当前用户卸载项已统一为 0.3.0 与 0.1.1，并指向存在的新名卸载程序。
-- Windows 桌面控制的隔离注册表上下文没有把 NSIS 卸载项同步到 Stain 的 HKCU；安装包增加当前用户卸载项兼容钩子，本机 HKCU 在导出旧项后按已安装真实路径修复。备份位于 `C:\Users\Stain\Documents\yuguangli-migration-backups\20260805-install-registry`。
+- Windows 桌面控制的隔离注册表上下文没有把 NSIS 卸载项同步到当前用户的 HKCU；安装包增加当前用户卸载项兼容钩子，本机 HKCU 在导出旧项后按已安装真实路径修复。注册表备份位于仓库外的 Private Backup。
 - Vault 复核：103 个文件（96 Markdown、7 Base），UTF-8、96 份 Frontmatter 和 7 份 Base 均可解析；392 个内部链接与迁移验收基线一致，没有由本阶段引入的新断链。
 - 品牌旧词复扫仅命中迁移报告、命名规范、历史沿革或兼容技术路径；当前 UI、Properties、标签、提示词及导出源代码没有旧品牌或“于光里”。
 
