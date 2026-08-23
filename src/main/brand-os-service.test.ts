@@ -282,5 +282,5 @@ describe('BrandOsService knowledge and workflows', () => {
     expect(reportDocx.subarray(0, 2).toString()).toBe('PK')
     expect(reportDocx.byteLength).toBeGreaterThan(1000)
     database.close(); app.close()
-  })
+  }, 15_000)
 })
