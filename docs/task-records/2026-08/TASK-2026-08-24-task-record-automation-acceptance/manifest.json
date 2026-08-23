@@ -1,0 +1,79 @@
+{
+  "schema": "repository-task-record/v2",
+  "task_id": "TASK-2026-08-24-task-record-automation-acceptance",
+  "title": "Task Record automation acceptance",
+  "goal": "Verify the Task Record lifecycle and strict CI gate end to end",
+  "summary": "Verified the governed task lifecycle locally and prepared its acceptance commit for strict CI enforcement.",
+  "status": "completed_with_exceptions",
+  "started_at": "2026-08-23T17:41:13.156Z",
+  "finished_at": "2026-08-23T17:42:36.523Z",
+  "repository": "stainaerek-jpg/jingciyuan",
+  "branch": "main",
+  "baseline_before": "16b594963da5f5493cb9dda3ca3a5134e51a07c1",
+  "changes": {
+    "files": [
+      "docs/REPOSITORY_POLICY_V1.md"
+    ]
+  },
+  "commits": [],
+  "evidence": [
+    {
+      "name": "Task Record tests",
+      "state": "PASS",
+      "command": "npm.cmd run task:test",
+      "cwd": ".",
+      "exit_code": 0,
+      "started_at": "2026-08-23T17:41:40.624Z",
+      "finished_at": "2026-08-23T17:41:42.865Z",
+      "log_sha256": "feedf0e6d751c96cb205bf4443391c77f51bc08dd6dcd8f6aeabcf698cfb8877"
+    },
+    {
+      "name": "Repository record validation",
+      "state": "PASS",
+      "command": "npm.cmd run task:validate -- --all",
+      "cwd": ".",
+      "exit_code": 0,
+      "started_at": "2026-08-23T17:41:43.439Z",
+      "finished_at": "2026-08-23T17:41:43.735Z",
+      "log_sha256": "450d51b69a00a25b669a9e48b0e43d3640ddd3f5e0231a9b932e1744599f754e"
+    },
+    {
+      "name": "Root release build",
+      "state": "PASS",
+      "command": "npm.cmd run build",
+      "cwd": ".",
+      "exit_code": 0,
+      "started_at": "2026-08-23T17:41:44.346Z",
+      "finished_at": "2026-08-23T17:41:54.560Z",
+      "log_sha256": "a8d7808678dec8be949f25b8e84101cb143945b14f627d0279d08302db5292e1"
+    }
+  ],
+  "known_issues": [
+    {
+      "name": "Learning Executor fixed-date regression",
+      "detail": "The pre-existing pause/resume assertion tied to August 2026 remains outside this automation acceptance scope.",
+      "recorded_at": "2026-08-23T17:42:02.943Z"
+    }
+  ],
+  "not_verified": [
+    {
+      "name": "Manual desktop UI acceptance",
+      "detail": "This acceptance validates repository automation and CI, not human BOS or Visual OS visual click-through.",
+      "recorded_at": "2026-08-23T17:42:03.505Z"
+    }
+  ],
+  "decisions": [
+    {
+      "name": "Post-push CI evidence",
+      "detail": "The CI result for the acceptance commit remains in GitHub Actions to avoid a self-referential commit cycle.",
+      "recorded_at": "2026-08-23T17:42:04.051Z"
+    }
+  ],
+  "boundaries": [
+    {
+      "name": "Raw logs",
+      "detail": "Command logs remain in ignored .task-state; the public manifest stores metadata and SHA-256 hashes only.",
+      "recorded_at": "2026-08-23T17:42:04.590Z"
+    }
+  ]
+}

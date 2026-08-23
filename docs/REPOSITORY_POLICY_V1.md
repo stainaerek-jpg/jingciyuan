@@ -51,3 +51,32 @@ Physical source reorganization is outside repository-consolidation scope. Bounda
 Before adding a new file, identify whether it is Software, Fixture, User Data, Historical Archive, Durable Asset, or Runtime Output. Unknown files remain visible and unmodified until a human confirms their class.
 
 For fixtures and durable assets, verify provenance, privacy, license, purpose, stable naming, and whether the file can safely appear in the public repository.
+
+## Task Record policy
+
+Every repository-changing task starts from a declared Git baseline and produces
+one public V2 Task Record. The standard lifecycle is:
+
+```text
+task:start -> task:check / task:note -> task:finish -> task:validate -> commit -> push -> CI
+```
+
+- `task:start` requires a clean worktree by default and permits only one active
+  task. `--allow-dirty` is reserved for explicitly reviewed bootstrap or
+  recovery work.
+- `task:check` records the command, result, timestamps, exit code, and SHA-256
+  of its output. Raw logs remain in ignored `.task-state/` and are not public
+  evidence.
+- `task:note` separates known issues, unverified claims, decisions, and asset
+  boundaries instead of silently treating them as passed checks.
+- `task:finish` generates the dated public manifest and readable record. A task
+  with no repository change is rejected unless the operator explicitly records
+  it as a no-change task.
+- `task:validate` checks record structure, privacy patterns, referenced commits,
+  and exact changed-file coverage.
+- CI reruns the automation tests and rejects pushes or pull requests whose
+  non-record changes are not exactly covered by a new V2 Task Record.
+
+The Task Record is an evidence index, not a substitute for test output, product
+acceptance, or human decisions. Post-push CI evidence remains attached to the
+corresponding GitHub commit to avoid a self-referential record/commit cycle.
