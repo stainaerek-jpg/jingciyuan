@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.learning.executor/schemas/course-v2.schema.json",
+  "title": "Learning Executor Capability Guided Course V2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "execution_mode",
+    "package_id",
+    "course",
+    "capability_groups",
+    "atomic_capabilities",
+    "learning_units",
+    "learning_sessions",
+    "feedback_definitions"
+  ],
+  "properties": {
+    "schema_version": { "const": "2.0" },
+    "execution_mode": { "const": "capability_guided" },
+    "package_id": { "$ref": "#/$defs/stableId" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "generator": { "type": "string" },
+    "course": { "$ref": "#/$defs/course" },
+    "capability_groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/capabilityGroup" }
+    },
+    "atomic_capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/atomicCapability" }
+    },
+    "learning_units": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/learningUnit" }
+    },
+    "learning_sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/learningSession" }
+    },
+    "feedback_definitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/feedbackDefinition" }
+    },
+    "extensions": { "$ref": "#/$defs/extensions" }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "domain": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "course": {
+      "type": "object",
+      "required": [
+        "id", "version", "name", "description", "purpose", "start_date", "expected_end_date",
+        "priority", "domain", "weekly_cycles", "rotation_weight", "preferred_days",
+        "daily_cycle_limit", "minimum_cycles_per_week", "maximum_cycles_per_week", "review_intervals"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "version": { "$ref": "#/$defs/semver" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "start_date": { "$ref": "#/$defs/date" },
+        "expected_end_date": { "$ref": "#/$defs/date" },
+        "priority": { "type": "string", "minLength": 1 },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "domain": { "$ref": "#/$defs/domain" },
+        "weekly_cycles": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "rotation_weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+        "preferred_days": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 7 }, { "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] }] }
+        },
+        "daily_cycle_limit": { "type": "integer", "minimum": 1, "maximum": 24 },
+        "minimum_cycles_per_week": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "maximum_cycles_per_week": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "review_intervals": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 3650 } },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "capabilityGroup": {
+      "type": "object",
+      "required": ["id", "name", "sequence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "atomicCapability": {
+      "type": "object",
+      "required": ["id", "group_id", "name", "description", "use_context", "pass_criteria", "weight", "prerequisites"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "group_id": { "$ref": "#/$defs/stableId" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "use_context": { "type": "string", "minLength": 1 },
+        "pass_criteria": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+        "prerequisites": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/stableId" } },
+        "initial_status": { "enum": ["not_started", "learning", "practicing", "validation_pending", "mastered", "review_due", "reinforcement_needed", "paused"] },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "learningUnit": {
+      "type": "object",
+      "required": ["id", "capability_id", "title", "objective", "context", "required_knowledge", "sequence", "pass_criteria"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "capability_id": { "$ref": "#/$defs/stableId" },
+        "title": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "context": { "type": "string", "minLength": 1 },
+        "required_knowledge": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "pass_criteria": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "remediation_unit_id": { "$ref": "#/$defs/stableId" },
+        "next_unit_id": { "$ref": "#/$defs/stableId" },
+        "review_intervals": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 3650 } },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "outputRequirement": {
+      "type": "object",
+      "required": ["type", "required"],
+      "properties": {
+        "type": { "enum": ["none", "short_response", "long_response", "audio", "image", "file", "checklist", "quiz", "project_evidence", "external_link"] },
+        "required": { "type": "boolean" },
+        "prompt": { "type": "string" },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "learningSession": {
+      "type": "object",
+      "required": ["id", "unit_id", "title", "objective", "session_type", "duration_minutes", "material", "instructions", "output_requirement", "sequence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "unit_id": { "$ref": "#/$defs/stableId" },
+        "title": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "session_type": { "type": "string", "minLength": 1 },
+        "duration_minutes": { "type": "integer", "minimum": 1, "maximum": 480, "default": 25 },
+        "material": { "type": "object", "additionalProperties": true },
+        "instructions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "output_requirement": { "$ref": "#/$defs/outputRequirement" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "next_session_id": { "$ref": "#/$defs/stableId" },
+        "is_required": { "type": "boolean", "default": true },
+        "is_validation": { "type": "boolean", "default": false },
+        "is_extension": { "type": "boolean", "default": false },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    },
+    "feedbackDefinition": {
+      "type": "object",
+      "required": ["id", "session_id", "mode", "criteria"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "session_id": { "$ref": "#/$defs/stableId" },
+        "mode": { "enum": ["objective", "checklist", "model_answer", "self_assessment", "external_ai"] },
+        "criteria": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "correct_answer": true,
+        "reference_answer": { "type": "string" },
+        "rubric": { "type": "object", "additionalProperties": true },
+        "result_mapping": {
+          "type": "object",
+          "additionalProperties": { "enum": ["mastered", "passed_with_hint", "needs_reinforcement", "failed", "skipped"] }
+        },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

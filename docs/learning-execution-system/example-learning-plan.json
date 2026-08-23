@@ -1,0 +1,117 @@
+{
+  "$schema": "./learning-plan.schema.json",
+  "schemaVersion": "1.0.0",
+  "packageId": "pkg-01J00000000000000000000000",
+  "generatedAt": "2026-08-01T00:00:00Z",
+  "generator": "architecture-example",
+  "plan": {
+    "id": "plan-01J0000000000000000000000",
+    "version": "1.0.0",
+    "name": "示例学习计划",
+    "description": "用于验证通用导入，不代表任何固定领域。",
+    "purpose": "完成一项可验证的学习目标。",
+    "startDate": "2026-08-03",
+    "expectedEndDate": "2026-08-09",
+    "totalWeeks": 1,
+    "weeklyStudyDays": 5,
+    "studyWeekdays": [1, 2, 3, 4, 5],
+    "suggestedDailyMinutes": 60,
+    "priority": "medium",
+    "initialStatus": "waiting",
+    "finalOutcomes": [
+      "提交一份可检查的最终成果"
+    ],
+    "capabilityIds": [
+      "cap-01J00000000000000000000000"
+    ],
+    "color": "#5470C6"
+  },
+  "capabilities": [
+    {
+      "id": "cap-01J00000000000000000000000",
+      "name": "示例能力",
+      "description": "用于测试能力关联。",
+      "purpose": "支持示例学习目标",
+      "currentStatus": "not_started",
+      "currentLevel": "beginner",
+      "levelDefinitions": [
+        {
+          "key": "beginner",
+          "label": "开始学习",
+          "order": 0
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-01J000000000000000000000",
+      "planId": "plan-01J0000000000000000000000",
+      "name": "第一阶段",
+      "description": "通用阶段示例。",
+      "purpose": "建立基础",
+      "startWeek": 1,
+      "endWeek": 1,
+      "estimatedMinutes": 60,
+      "outcomes": [
+        "产生阶段成果"
+      ],
+      "completionCriteria": [
+        "完成阶段任务并提交成果"
+      ],
+      "capabilityIds": [
+        "cap-01J00000000000000000000000"
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "id": "week-01J0000000000000000000000",
+      "planId": "plan-01J0000000000000000000000",
+      "stageId": "stage-01J000000000000000000000",
+      "weekIndex": 1,
+      "name": "第 1 周",
+      "objectives": [
+        "完成基础任务"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-01J0000000000000000000000",
+      "planId": "plan-01J0000000000000000000000",
+      "stageId": "stage-01J000000000000000000000",
+      "weekId": "week-01J0000000000000000000000",
+      "capabilityIds": [
+        "cap-01J00000000000000000000000"
+      ],
+      "name": "示例任务",
+      "description": "通用任务示例。",
+      "purpose": "完成一次可记录的学习活动",
+      "type": "practice",
+      "estimatedMinutes": 60,
+      "suggestedDate": "2026-08-03",
+      "priority": "medium",
+      "materials": [],
+      "operationRequirements": [
+        "执行并记录过程"
+      ],
+      "completionCriteria": [
+        "保存一条学习记录"
+      ],
+      "outcomeRequirements": [
+        "一份实践结果"
+      ],
+      "reviewRuleId": "review-rule-default"
+    }
+  ],
+  "reviewRules": [
+    {
+      "id": "review-rule-default",
+      "planId": "plan-01J0000000000000000000000",
+      "offsetDays": [1, 3, 7, 14, 30],
+      "forms": ["recall", "repractice"]
+    }
+  ],
+  "extensions": {}
+}

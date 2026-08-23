@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/learning-plan.schema.json",
+  "title": "Universal Learning Plan Package",
+  "description": "Domain-neutral interchange schema for a local learning execution system. Unknown fields are accepted, reported as warnings by the importer, and preserved in extensions.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "packageId",
+    "plan",
+    "stages",
+    "tasks"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "$ref": "#/$defs/semanticVersion"
+    },
+    "packageId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "generatedAt": {
+      "$ref": "#/$defs/dateTime"
+    },
+    "generator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capability"
+      },
+      "default": []
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "weeks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/week"
+      },
+      "default": []
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    },
+    "reviewRules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reviewRule"
+      },
+      "default": []
+    },
+    "extensions": {
+      "$ref": "#/$defs/extensions"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "semanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1
+    },
+    "textList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyText"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "name",
+        "description",
+        "purpose",
+        "startDate",
+        "expectedEndDate",
+        "weeklyStudyDays",
+        "suggestedDailyMinutes",
+        "priority",
+        "finalOutcomes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "version": {
+          "$ref": "#/$defs/semanticVersion"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "purpose": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "startDate": {
+          "$ref": "#/$defs/date"
+        },
+        "expectedEndDate": {
+          "$ref": "#/$defs/date"
+        },
+        "totalWeeks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 520
+        },
+        "weeklyStudyDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "studyWeekdays": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "suggestedDailyMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "priority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "initialStatus": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "active",
+            "paused",
+            "completed",
+            "archived"
+          ],
+          "default": "waiting"
+        },
+        "capabilityIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stableId"
+          },
+          "default": []
+        },
+        "finalOutcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          },
+          "default": []
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    },
+    "capability": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "purpose"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "parentId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "purpose": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "currentStatus": {
+          "type": "string"
+        },
+        "currentLevel": {
+          "type": "string"
+        },
+        "levelDefinitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/levelDefinition"
+          },
+          "default": []
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          },
+          "default": []
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    },
+    "levelDefinition": {
+      "type": "object",
+      "required": [
+        "key",
+        "label"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/stableId"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "description": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "stage": {
+      "type": "object",
+      "required": [
+        "id",
+        "planId",
+        "name",
+        "purpose",
+        "startWeek",
+        "endWeek",
+        "outcomes",
+        "completionCriteria"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "planId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "description": {
+          "type": "string"
+        },
+        "purpose": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "startWeek": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endWeek": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimatedMinutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        },
+        "completionCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        },
+        "capabilityIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stableId"
+          },
+          "default": []
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    },
+    "week": {
+      "type": "object",
+      "required": [
+        "id",
+        "planId",
+        "weekIndex",
+        "name",
+        "objectives"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "planId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "stageId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "weekIndex": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "objectives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "id",
+        "planId",
+        "name",
+        "purpose",
+        "type",
+        "estimatedMinutes",
+        "operationRequirements",
+        "completionCriteria",
+        "outcomeRequirements"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "planId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "stageId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "weekId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "capabilityIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stableId"
+          },
+          "default": []
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "description": {
+          "type": "string"
+        },
+        "purpose": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "estimatedMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10080
+        },
+        "suggestedDate": {
+          "$ref": "#/$defs/date"
+        },
+        "dueDate": {
+          "$ref": "#/$defs/date"
+        },
+        "priority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/material"
+          },
+          "default": []
+        },
+        "operationRequirements": {
+          "$ref": "#/$defs/textList"
+        },
+        "completionCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        },
+        "outcomeRequirements": {
+          "$ref": "#/$defs/textList"
+        },
+        "reviewRuleId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    },
+    "material": {
+      "type": "object",
+      "required": [
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    },
+    "reviewRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "planId",
+        "offsetDays",
+        "forms"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "planId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "taskId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "offsetDays": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          }
+        },
+        "forms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

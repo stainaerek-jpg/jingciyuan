@@ -1,0 +1,30 @@
+{
+  "fixture_type": "public-synthetic-migration-fixture",
+  "system": "universal-learning-executor",
+  "schema_migration": 1,
+  "generated_at": "2026-08-13",
+  "contains_user_data": false,
+  "counts": {
+    "learning_plans": 1,
+    "capabilities": 19,
+    "stages": 7,
+    "plan_weeks": 12,
+    "tasks": 60,
+    "stage_capabilities": 34,
+    "task_capabilities": 192
+  },
+  "files": [
+    {
+      "name": "app.sqlite",
+      "size_bytes": 487424,
+      "sha256": "cfcecaa694aba5c2cca15ff6d519306ca20a53173daabae2887fdb463f6b57be",
+      "role": "Synthetic SQLite V1 migration fixture"
+    },
+    {
+      "name": "source.md",
+      "size_bytes": 44062,
+      "sha256": "de573741e7709e6878aef61768b5cb418adc230a3d62f852f05234dd030540b4",
+      "role": "Synthetic V1 Markdown parser fixture"
+    }
+  ]
+}

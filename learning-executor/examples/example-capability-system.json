@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "pkg-capability-example-001",
+  "capabilitySystem": {
+    "id": "capsys-example-001",
+    "version": "1.0.0",
+    "name": "通用能力系统示例",
+    "description": "独立于学习计划导入的能力结构示例。"
+  },
+  "capabilities": [
+    {
+      "id": "cap-parent-example-001",
+      "name": "示例父能力",
+      "description": "能力名称和分类来自外部数据。",
+      "purpose": "组织一组相关能力",
+      "currentStatus": "not_started",
+      "levelDefinitions": [
+        { "key": "beginner", "label": "开始学习", "order": 0 },
+        { "key": "independent", "label": "可以独立应用", "order": 1 }
+      ]
+    },
+    {
+      "id": "cap-child-example-001",
+      "name": "示例子能力",
+      "parentId": "cap-parent-example-001",
+      "purpose": "支持一项外部定义的学习目标",
+      "currentStatus": "not_started"
+    }
+  ]
+}
