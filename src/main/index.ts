@@ -15,6 +15,23 @@ import { hubAssetFiltersSchema, hubAssetUpdateSchema, hubImportRequestSchema, hu
 import type { HubCharacterEnvelope, HubMigrationResult } from '../shared/hub-types'
 import { HubDatabase } from './hub-database'
 import { HubService } from './hub-service'
+import { BrandOsDatabase } from './brand-os-database'
+import { BrandOsService } from './brand-os-service'
+import { VosDatabase } from './vos-database'
+import { VosService } from './vos-service'
+import {
+  brandOsAiRunSchema, brandOsAiSaveResultSchema, brandOsContextPreviewSchema, brandOsCoreDecisionSchema,
+  brandOsCoreProposalSchema, createBrandOsCampaignSchema, createBrandOsDecisionSchema, createBrandOsProductSchema,
+  saveBrandOsCampaignSchema, saveBrandOsProductSchema, transitionBrandOsCampaignSchema, createBrandOsInboxSchema,
+  saveBrandOsInboxSchema, transitionBrandOsInboxSchema, promoteBrandOsInboxSchema, generateBrandOsBriefSchema,
+  reviewBrandOsBriefSchema, approveBrandOsBriefSchema, generateBrandOsInternalReportSchema
+} from '../shared/brand-os-schemas'
+import {
+  vosAssetFiltersSchema, vosCreateProductionRecordSchema, vosCreateStandardVersionSchema, vosCreateTemplateSchema,
+  vosArchiveFiltersSchema, vosArchiveSchema, vosDeriveTemplateSchema, vosImportAssetsSchema, vosImportReferenceImagesSchema,
+  vosSavePhotographySchema, vosSaveVisualRuleSchema, vosUpdateAssetSchema, vosUpdateTemplateSchema,
+  vosBrandStandardSectionSchema, vosTemplateScopeSchema
+} from '../shared/vos-schemas'
 
 let database: AppDatabase
 const adapter = new OpenAiCompatibleAdapter()
@@ -22,6 +39,10 @@ const narrativeAi = new NarrativeAiService(adapter)
 let storyDatabase: StoryDatabase
 let hubDatabase: HubDatabase
 let hubService: HubService
+let brandOsDatabase: BrandOsDatabase
+let brandOsService: BrandOsService
+let vosDatabase: VosDatabase
+let vosService: VosService
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -224,6 +245,115 @@ function registerIpc(): void {
     return storyDatabase.savePrompt(input.taskType, input.content)
   })
 
+  secureHandle('brand-os:knowledge:status', () => brandOsService.status())
+  secureHandle('brand-os:knowledge:refresh', () => brandOsService.refresh())
+  secureHandle('brand-os:knowledge:open-root', () => brandOsService.openRoot())
+  secureHandle('brand-os:dashboard:get', () => brandOsService.dashboard())
+  secureHandle('brand-os:core:list', () => brandOsService.coreSections())
+  secureHandle('brand-os:core:asset-data-url', (currentPath: string, source: string) => brandOsService.coreAssetDataUrl(currentPath, source))
+  secureHandle('brand-os:core:proposals', () => brandOsDatabase.proposals())
+  secureHandle('brand-os:core:propose', (raw: unknown) => brandOsService.proposeCore(brandOsCoreProposalSchema.parse(raw)))
+  secureHandle('brand-os:core:decide', (raw: unknown) => brandOsService.decideCore(brandOsCoreDecisionSchema.parse(raw)))
+  secureHandle('brand-os:products:list', () => brandOsService.products())
+  secureHandle('brand-os:products:get', (id: string) => brandOsService.product(id))
+  secureHandle('brand-os:products:create', (raw: unknown) => brandOsService.createProduct(createBrandOsProductSchema.parse(raw)))
+  secureHandle('brand-os:products:save', (raw: unknown) => brandOsService.saveProduct(saveBrandOsProductSchema.parse(raw)))
+  secureHandle('brand-os:campaigns:list', () => brandOsService.campaigns())
+  secureHandle('brand-os:campaigns:get', (id: string) => brandOsService.campaign(id))
+  secureHandle('brand-os:campaigns:create', (raw: unknown) => brandOsService.createCampaign(createBrandOsCampaignSchema.parse(raw)))
+  secureHandle('brand-os:campaigns:save', (raw: unknown) => brandOsService.saveCampaign(saveBrandOsCampaignSchema.parse(raw)))
+  secureHandle('brand-os:campaigns:transition', (raw: unknown) => brandOsService.transitionCampaign(transitionBrandOsCampaignSchema.parse(raw)))
+  secureHandle('brand-os:campaigns:progress', (id: string) => brandOsService.campaignProgress(id))
+  secureHandle('brand-os:inbox:list', () => brandOsService.inboxItems())
+  secureHandle('brand-os:inbox:get', (id: string) => brandOsService.inboxItem(id))
+  secureHandle('brand-os:inbox:create', (raw: unknown) => brandOsService.createInbox(createBrandOsInboxSchema.parse(raw)))
+  secureHandle('brand-os:inbox:save', (raw: unknown) => brandOsService.saveInbox(saveBrandOsInboxSchema.parse(raw)))
+  secureHandle('brand-os:inbox:transition', (raw: unknown) => brandOsService.transitionInbox(transitionBrandOsInboxSchema.parse(raw)))
+  secureHandle('brand-os:inbox:promote', (raw: unknown) => brandOsService.promoteInbox(promoteBrandOsInboxSchema.parse(raw)))
+  secureHandle('brand-os:inbox:suggest', (id: string) => brandOsService.suggestInbox(id))
+  secureHandle('brand-os:inbox:choose-file', async () => {
+    const result = await dialog.showOpenDialog({ title: '导入文本到 Brand Inbox', properties: ['openFile'], filters: [{ name: '文本', extensions: ['md', 'txt', 'json'] }] })
+    if (result.canceled || !result.filePaths[0]) return null
+    const content = await readFile(result.filePaths[0], 'utf8')
+    if (content.length > 100000) throw new Error('文本超过 100,000 字符，请先拆分后导入。')
+    return { path: result.filePaths[0], content }
+  })
+  secureHandle('brand-os:briefs:list', (campaignId?: string) => brandOsService.briefs(campaignId))
+  secureHandle('brand-os:briefs:get', (id: string) => brandOsService.brief(id))
+  secureHandle('brand-os:briefs:generate', (raw: unknown) => brandOsService.generateBrief(generateBrandOsBriefSchema.parse(raw)))
+  secureHandle('brand-os:briefs:review', (raw: unknown) => brandOsService.reviewBrief(reviewBrandOsBriefSchema.parse(raw)))
+  secureHandle('brand-os:briefs:approve', (raw: unknown) => brandOsService.approveBrief(approveBrandOsBriefSchema.parse(raw)))
+  secureHandle('brand-os:briefs:export-html', async (id: string) => {
+    const content = await brandOsService.briefHtml(id)
+    const brief = await brandOsService.brief(id)
+    const result = await dialog.showSaveDialog({ title: '导出 External Brief', defaultPath: `${brief.id}.html`, filters: [{ name: 'HTML', extensions: ['html'] }] })
+    if (result.canceled || !result.filePath) return {}
+    await writeFile(result.filePath, content, 'utf8')
+    return { path: result.filePath }
+  })
+  secureHandle('brand-os:briefs:export-docx', async (id: string) => {
+    const content = await brandOsService.briefDocx(id)
+    const brief = await brandOsService.brief(id)
+    const result = await dialog.showSaveDialog({ title: '导出 External Brief Word', defaultPath: `${brief.id}.docx`, filters: [{ name: 'Word 文档', extensions: ['docx'] }] })
+    if (result.canceled || !result.filePath) return {}
+    await writeFile(result.filePath, content)
+    return { path: result.filePath }
+  })
+  secureHandle('brand-os:internal-reports:list', (campaignId?: string) => brandOsService.internalReports(campaignId))
+  secureHandle('brand-os:internal-reports:get', (id: string) => brandOsService.internalReport(id))
+  secureHandle('brand-os:internal-reports:generate', (raw: unknown) => brandOsService.generateInternalReport(generateBrandOsInternalReportSchema.parse(raw)))
+  secureHandle('brand-os:internal-reports:export-html', async (id: string) => {
+    const report = await brandOsService.internalReport(id)
+    const result = await dialog.showSaveDialog({ title: '导出 Internal Campaign Report', defaultPath: `${report.id}.html`, filters: [{ name: 'HTML', extensions: ['html'] }] })
+    if (result.canceled || !result.filePath) return {}
+    await writeFile(result.filePath, await brandOsService.internalReportHtml(id), 'utf8')
+    return { path: result.filePath }
+  })
+  secureHandle('brand-os:internal-reports:export-docx', async (id: string) => {
+    const report = await brandOsService.internalReport(id)
+    const result = await dialog.showSaveDialog({ title: '导出 Internal Campaign Report Word', defaultPath: `${report.id}.docx`, filters: [{ name: 'Word 文档', extensions: ['docx'] }] })
+    if (result.canceled || !result.filePath) return {}
+    await writeFile(result.filePath, await brandOsService.internalReportDocx(id))
+    return { path: result.filePath }
+  })
+  secureHandle('brand-os:decisions:list', () => brandOsService.decisions())
+  secureHandle('brand-os:decisions:create', (raw: unknown) => brandOsService.createDecision(createBrandOsDecisionSchema.parse(raw)))
+  secureHandle('brand-os:ai:preview', (raw: unknown) => brandOsService.contextPreview(brandOsContextPreviewSchema.parse(raw).taskType))
+  secureHandle('brand-os:ai:run', (raw: unknown) => { const input = brandOsAiRunSchema.parse(raw); return brandOsService.runAi(input.taskType, input.prompt) })
+  secureHandle('brand-os:ai:history', () => brandOsService.aiHistory())
+  secureHandle('brand-os:ai:save-result', (raw: unknown) => brandOsService.saveAiResult(brandOsAiSaveResultSchema.parse(raw)))
+
+  secureHandle('vos:dashboard', () => vosService.dashboard())
+  secureHandle('vos:campaign-overview', (campaignId: string) => vosService.campaignOverview(campaignId))
+  secureHandle('vos:choose-files', async () => {
+    const result = await dialog.showOpenDialog({ title: '新增 VOS 视觉资产', properties: ['openFile', 'multiSelections'], filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] })
+    return result.canceled ? [] : result.filePaths
+  })
+  secureHandle('vos:assets:list', (raw?: unknown) => vosService.assets(vosAssetFiltersSchema.parse(raw)))
+  secureHandle('vos:assets:get', (assetId: string) => vosService.asset(assetId))
+  secureHandle('vos:assets:import', (raw: unknown) => vosService.importAssets(vosImportAssetsSchema.parse(raw)))
+  secureHandle('vos:assets:import-references', (raw: unknown) => vosService.importReferenceImages(vosImportReferenceImagesSchema.parse(raw)))
+  secureHandle('vos:assets:update', (raw: unknown) => vosService.updateAsset(vosUpdateAssetSchema.parse(raw)))
+  secureHandle('vos:assets:preview', (fileId: string) => vosService.previewDataUrl(fileId))
+  secureHandle('vos:rules:get', (campaignId: string) => vosService.rule(campaignId))
+  secureHandle('vos:rules:save', (raw: unknown) => vosService.saveVisualRule(vosSaveVisualRuleSchema.parse(raw)))
+  secureHandle('vos:templates:list', (scope?: unknown, campaignId?: string) => vosService.templates(scope ? vosTemplateScopeSchema.parse(scope) : undefined, campaignId))
+  secureHandle('vos:templates:create', (raw: unknown) => vosService.createTemplate(vosCreateTemplateSchema.parse(raw)))
+  secureHandle('vos:templates:update', (raw: unknown) => vosService.updateTemplate(vosUpdateTemplateSchema.parse(raw)))
+  secureHandle('vos:templates:derive', (raw: unknown) => vosService.deriveTemplate(vosDeriveTemplateSchema.parse(raw)))
+  secureHandle('vos:templates:history', (templateId: string) => vosService.templateHistory(templateId))
+  secureHandle('vos:photography:list', () => vosService.photography())
+  secureHandle('vos:photography:save', (raw: unknown) => vosService.savePhotography(vosSavePhotographySchema.parse(raw)))
+  secureHandle('vos:photography:history', (photographyTemplateId: string) => vosService.photographyHistory(photographyTemplateId))
+  secureHandle('vos:standards:latest', () => vosService.latestStandards())
+  secureHandle('vos:standards:history', (section: unknown) => vosService.standardHistory(vosBrandStandardSectionSchema.parse(section)))
+  secureHandle('vos:standards:create-version', (raw: unknown) => vosService.createStandardVersion(vosCreateStandardVersionSchema.parse(raw)))
+  secureHandle('vos:archive:list', (raw?: unknown) => vosService.archives(vosArchiveFiltersSchema.parse(raw)))
+  secureHandle('vos:archive:create', (raw: unknown) => vosService.archive(vosArchiveSchema.parse(raw)))
+  secureHandle('vos:archive:restore', (recordId: string) => vosService.restoreArchive(recordId))
+  secureHandle('vos:records:list', (assetId?: string, campaignId?: string) => vosService.records(assetId, campaignId))
+  secureHandle('vos:records:create', (raw: unknown) => vosService.createRecord(vosCreateProductionRecordSchema.parse(raw)))
+
   secureHandle('hub:dashboard:get', () => hubDatabase.dashboard())
   secureHandle('hub:inbox:sources', () => hubService.settings().inboxSources)
   secureHandle('hub:inbox:choose-directories', async () => {
@@ -274,12 +404,23 @@ function registerIpc(): void {
     const selected = await hubService.backupById(id)
     const safety = await hubService.createBackup()
     const livePath = database.path
-    storyDatabase.close(); hubDatabase.close(); database.close()
+    storyDatabase.close(); vosDatabase.close(); hubDatabase.close(); brandOsDatabase.close(); database.close()
     try { await copyFile(selected.databasePath, livePath) } catch (error) {
-      database = new AppDatabase(livePath); storyDatabase = new StoryDatabase(livePath, database); hubDatabase = new HubDatabase(livePath); hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage')); await hubService.initialize()
+      await copyFile(safety.databasePath, livePath).catch(() => undefined)
+      await hubService.restoreKnowledge(safety).catch(() => undefined)
+      database = new AppDatabase(livePath); storyDatabase = new StoryDatabase(livePath, database); hubDatabase = new HubDatabase(livePath)
+      hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage'), join(app.getPath('userData'), 'yuguangli-brand-os'))
+      brandOsDatabase = new BrandOsDatabase(livePath); brandOsService = new BrandOsService(brandOsDatabase, join(app.getPath('userData'), 'yuguangli-brand-os'), database, adapter, hubDatabase)
+      await hubService.initialize(); await brandOsService.initialize()
+      vosDatabase = new VosDatabase(livePath); vosService = new VosService(vosDatabase, brandOsService, hubDatabase, hubService, database); await vosService.initialize()
       throw error
     }
-    database = new AppDatabase(livePath); storyDatabase = new StoryDatabase(livePath, database); hubDatabase = new HubDatabase(livePath); hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage')); await hubService.initialize()
+    await hubService.restoreKnowledge(selected)
+    database = new AppDatabase(livePath); storyDatabase = new StoryDatabase(livePath, database); hubDatabase = new HubDatabase(livePath)
+    hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage'), join(app.getPath('userData'), 'yuguangli-brand-os'))
+    brandOsDatabase = new BrandOsDatabase(livePath); brandOsService = new BrandOsService(brandOsDatabase, join(app.getPath('userData'), 'yuguangli-brand-os'), database, adapter, hubDatabase)
+    await hubService.initialize(); await brandOsService.initialize()
+    vosDatabase = new VosDatabase(livePath); vosService = new VosService(vosDatabase, brandOsService, hubDatabase, hubService, database); await vosService.initialize()
     hubDatabase.log('backup_restore', 'backup', id, { safetyBackupId: safety.id })
     return { restored: true, safetyBackupId: safety.id }
   })
@@ -294,8 +435,22 @@ app.whenReady().then(async () => {
   database = new AppDatabase(join(app.getPath('userData'), 'jingciyuan.sqlite'))
   storyDatabase = new StoryDatabase(database.path, database)
   hubDatabase = new HubDatabase(database.path)
-  hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage'))
+  hubService = new HubService(hubDatabase, join(app.getPath('userData'), 'yuguangli-content-hub', 'storage'), join(app.getPath('userData'), 'yuguangli-brand-os'))
+  brandOsDatabase = new BrandOsDatabase(database.path)
+  brandOsService = new BrandOsService(brandOsDatabase, join(app.getPath('userData'), 'yuguangli-brand-os'), database, adapter, hubDatabase)
   await hubService.initialize()
+  if (await brandOsService.needsV02Migration()) {
+    const backup = await hubService.createBackup()
+    brandOsDatabase.setSetting('v02_pre_migration_backup_id', backup.id)
+  }
+  await brandOsService.initialize()
+  if (VosDatabase.needsMigration(database.path)) {
+    const backup = await hubService.createBackup()
+    brandOsDatabase.setSetting('vos_v1_pre_migration_backup_id', backup.id)
+  }
+  vosDatabase = new VosDatabase(database.path)
+  vosService = new VosService(vosDatabase, brandOsService, hubDatabase, hubService, database)
+  await vosService.initialize()
   registerIpc()
   createWindow()
   app.on('activate', () => {
@@ -312,6 +467,8 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   storyDatabase?.close()
+  vosDatabase?.close()
   hubDatabase?.close()
+  brandOsDatabase?.close()
   database?.close()
 })

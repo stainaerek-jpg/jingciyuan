@@ -13,6 +13,84 @@ Windows 本地 Electron 43 + React + TypeScript MVP。总览、收件箱、视�
 
 两个应用分别维护依赖、测试和构建配置；修改任一应用后，都应运行对应目录中的验证命令。
 
+## Brand OS V0.2 已实现
+
+- Brand Inbox 品牌收件箱：接收 GPT 粘贴、手动输入、文本文件和 AI 结果；保留原文、提炼稿、来源和人工状态历史
+- Inbox 的 `accepted` 不自动成为品牌事实；用户需再次确认，才能提升为 Candidate Campaign、Product Concept 或 Core 修改提案
+- Campaign Center V2：企划类型、定位、受众、场景、选品、视觉、内容、关系、执行节点和只读进度投影
+- Product Slot：独立产品需求槽位、选择要求、必须/排除特征、数量方向和真实 Product Definition 关联
+- External Brief：面向供应商、设计师、摄影团队或合作伙伴生成版本化 Markdown 快照，并支持 HTML / Word 导出
+- Brief 缺失信息保持“待确认”；Draft 不可外发，批准后形成带来源文件与 SHA-256 的不可变内容快照
+- V0.1 Campaign 按默认值兼容读取，只有用户明确保存时才将该文件升级为 schema 2.0
+- AI Campaign 上下文按 manifest 授权动态加载 Active Campaign，实际文件和哈希继续写入运行审计
+- Decision Timeline 区分架构决定、系统演进、状态变化和 Core 修改，并区分 approved / implemented / rolled_back
+- V0.2 首次迁移保留既有知识文件，通过字段级 manifest 合并升级，不批量改写 Campaign
+
+## Visual OS V1.1 稳定化版本
+
+- Visual OS 作为 Brand OS 内一级模块接入，围绕既有 Campaign / Product / Character ID 工作，不创建第二事实源
+- 企划视觉空间包含 Overview、Visual Rules、Assets、Posters、Product Visuals 与 Records
+- 图片文件复用内容中枢的复制、SHA-256 去重、缩略图、预览和版本能力；VOS 只增加结构化业务元数据
+- 所有 VOS 运营对象统一为 Active / Archive；没有直接删除，归档必须记录正常/异常类型与原因
+- Archive Library 保留模板、规范、摄影标准与图片资产的历史记录，支持搜索、查看原因和非破坏性恢复
+- Brand Visual Standard、Poster Template、Photography Standard 均支持版本历史；升级保留旧版本并自动写入正常归档
+- 品牌视觉规范支持参考图片和实际应用案例；摄影规范支持正确/错误案例图片
+- Global Template 只能 Derive 为 Campaign Template，保留父模板与版本快照
+- Production Record 只记录生产方式、模型、Prompt、参数和输入资产，不执行 AI
+- V1.1 生命周期、迁移和验收边界见 `docs/brand-os/VOS_V1_1_README.md`
+
+详细架构与迁移见 `docs/brand-os/V0.2.md`。
+
+## Brand OS V0.2.1 阅读优先优化
+
+- Brand Compass 新增“品牌事实不可隐藏 / Brand Facts Must Be Visible”系统原则
+- Campaign 当前 Tab 使用深色背景与白色文字明确高亮
+- 动态列表默认优先阅读内容，排序、打开和删除操作仅在悬停或聚焦时出现
+- Brand OS 长文本输入框按内容自动扩展，不使用内部滚动条隐藏信息
+- 保持 V0.2 Campaign、Product Slot、External Brief、Markdown 主数据与 SQLite 索引逻辑不变
+- Brief Language Separation、完整 Brief 状态流、Validation Goal 与 Content Slot 仅记录为未来预留，本次没有提前加入数据模型
+
+详细范围与验收边界见 `docs/brand-os/V0.2.1.md`。
+
+## Brand OS V0.2.2 信息输出边界
+
+- 新增 Information Output Layer：同一 Campaign 可生成不同用途、不同字段范围的版本化文件
+- Level 1 Partner Brief 采用字段白名单，仅输出外部协作者完成任务所需的产品、设计、制造、数量与时间信息
+- Level 2 Internal Campaign Report 完整展示 Campaign Overview、Product、Visual、Content、关系 ID 与 Decision History
+- 两类文件都引用既有事实文件及 SHA-256；不复制 Campaign、Product 或资产内容，也不反向覆盖事实源
+- External Brief 状态门禁升级为 Draft → Review → Approved，只有 Approved 版本允许导出；仍保持 NO AUTO SEND
+- Information Output Layer 支持导出 `.docx`：Internal Campaign Report 可导出 Word；Partner Brief 复用与 HTML 相同的 V0.2.2 + Approved 门禁
+- Brand Compass 新增 Information Boundary Principle、Principle of Least Necessary Information 与 Classification is not Authorization
+- Level 0 Public View 和 Level 3 Strategic Archive 只作未启用的分类预留；V0.2.2 不实现身份、角色或访问授权系统
+- 旧 External Brief 保持历史快照原样并标记为 Legacy；因未应用新边界而禁止再次导出，只有新生成版本使用 V0.2.2 字段白名单
+
+详细范围、字段矩阵与安全边界见 `docs/brand-os/V0.2.2.md`。
+
+## Brand OS V0.2.3 品牌罗盘视觉与表达层
+
+- Brand Compass 新增 `Visual & Expression Layer`，按 `01 Brand Core / 02 Brand Identity / 03 Campaign System` 分组显示。
+- Brand Language、Logo 边界、Typography、Color 与 Campaign Visual Framework 进入 P1 Core；修改仍需走 Core Proposal 与人工审批。
+- “课间” Campaign Profile 保持在 P3 Campaign Layer，企划色不会覆盖 Brand Color。
+- AI 的 `brand_strategy / campaign / visual` 路由会加载对应语言、字体、颜色与企划框架；Campaign/Visual 任务按 Active Campaign 动态加载可用 Profile。
+
+详细结构与兼容边界见 `docs/brand-os/V0.2.3.md`。
+
+## Brand OS V0.1 已实现
+
+- 三大工作区：品牌经营、内容生产、系统管理；品牌驾驶舱成为默认首页
+- 品牌罗盘默认只读，Core 修改必须创建提案、人工批准并自动写入 Decision Log
+- 完整产品定义卡、状态门槛及企划/角色/视觉资产/外部 SKU 编号关联
+- Idea、Candidate、Active、Archive 四层企划；状态只能由用户明确转换
+- 独立决策 Markdown 与自动聚合时间轴
+- AI 上下文按 `AI/context_manifest.json` 路由，调用前显示文件、优先级、哈希和缺失状态
+- AI 结果默认不写入；用户可明确保存为 Idea、产品 Concept、Candidate 企划或 Core 修改提案
+- 首次启动初始化独立 `yuguangli-brand-os` 知识目录；升级不覆盖现有知识文件
+- Markdown/JSON 为主数据，SQLite 保存索引、审批状态与 AI 运行审计
+- 写入前校验 SHA-256，外部编辑冲突时阻止覆盖；采用临时文件原子替换
+- SQLite 与 Brand OS 知识目录联合备份；恢复失败时回滚到恢复前安全快照
+
+详细架构与验收见 `docs/brand-os/V0.1.md`。
+
 ## 直接运行
 
 开发环境需要 Node.js 22 或更高版本。

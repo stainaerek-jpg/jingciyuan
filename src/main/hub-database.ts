@@ -287,6 +287,15 @@ export class HubDatabase {
     }
   }
 
+  assetProgress(ids: string[]): { total: number; found: number; confirmed: number; percent: number } {
+    const unique = [...new Set(ids.filter(Boolean))]
+    if (!unique.length) return { total: 0, found: 0, confirmed: 0, percent: 0 }
+    const placeholders = unique.map(() => '?').join(',')
+    const rows = this.db.prepare(`SELECT id,status FROM assets WHERE deleted_at IS NULL AND id IN (${placeholders})`).all(...unique) as unknown as Array<{ id: string; status: string }>
+    const confirmed = rows.filter((row) => row.status === 'confirmed').length
+    return { total: unique.length, found: rows.length, confirmed, percent: Math.round(confirmed / unique.length * 100) }
+  }
+
   listAssets(filters: HubAssetFilters = {}): HubAssetSummary[] {
     const clauses = ['a.deleted_at IS NULL']
     const params: Array<string | number> = []

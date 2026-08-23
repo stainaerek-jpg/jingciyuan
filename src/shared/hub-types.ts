@@ -188,6 +188,8 @@ export interface HubBackupRecord {
   createdAt: string
   byteSize: number
   integrity: string
+  knowledgePath?: string
+  knowledgeFiles?: number
 }
 
 export interface HubSettings {

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdir, readdir, readFile, rename, stat, lstat, copyFile, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, stat, lstat, copyFile, unlink, writeFile, cp, rm } from 'node:fs/promises'
 import { basename, extname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path'
 import { nativeImage, shell } from 'electron'
 import type {
@@ -47,7 +47,7 @@ export class HubService {
   readonly backupsRoot: string
   readonly manifestsRoot: string
 
-  constructor(readonly database: HubDatabase, readonly storageRoot: string) {
+  constructor(readonly database: HubDatabase, readonly storageRoot: string, readonly knowledgeRoot?: string) {
     this.originalsRoot = join(storageRoot, 'originals')
     this.thumbnailsRoot = join(storageRoot, 'thumbnails')
     this.previewsRoot = join(storageRoot, 'previews')
@@ -240,7 +240,20 @@ export class HubService {
     if (integrity !== 'ok') { await unlink(databasePath).catch(() => undefined); throw new Error(`备份完整性检查失败：${integrity}`) }
     const info = await stat(databasePath)
     const manifestPath = join(this.manifestsRoot, `${id}.json`)
-    const record: HubBackupRecord = { id, databasePath, manifestPath, createdAt: new Date().toISOString(), byteSize: info.size, integrity }
+    let knowledgePath: string | undefined
+    let knowledgeFiles: number | undefined
+    if (this.knowledgeRoot) {
+      knowledgePath = join(this.backupsRoot, `${id}-brand-os`)
+      try {
+        await cp(this.knowledgeRoot, knowledgePath, { recursive: true, errorOnExist: true })
+        knowledgeFiles = await this.countFiles(knowledgePath)
+      } catch (error) {
+        await unlink(databasePath).catch(() => undefined)
+        await rm(knowledgePath, { recursive: true, force: true }).catch(() => undefined)
+        throw new Error(`Brand OS 知识文件备份失败：${error instanceof Error ? error.message : String(error)}`)
+      }
+    }
+    const record: HubBackupRecord = { id, databasePath, manifestPath, createdAt: new Date().toISOString(), byteSize: info.size, integrity, knowledgePath, knowledgeFiles }
     await writeFile(manifestPath, JSON.stringify({ ...record, settings: this.settings() }, null, 2), 'utf8')
     this.database.registerBackup(record)
     return record
@@ -262,7 +275,40 @@ export class HubService {
     if (canonical(record.databasePath).startsWith(`${canonical(this.backupsRoot)}${sep}`) === false) throw new Error('备份路径越界，已拒绝恢复。')
     const integrity = await this.databaseIntegrityAt(record.databasePath)
     if (integrity !== 'ok') throw new Error(`备份完整性检查失败：${integrity}`)
+    if (record.knowledgePath) {
+      if (canonical(record.knowledgePath).startsWith(`${canonical(this.backupsRoot)}${sep}`) === false) throw new Error('知识备份路径越界，已拒绝恢复。')
+      const info = await stat(record.knowledgePath).catch(() => undefined)
+      if (!info?.isDirectory()) throw new Error('联合备份中的 Brand OS 知识目录缺失。')
+    }
     return record
+  }
+
+  async restoreKnowledge(record: HubBackupRecord): Promise<void> {
+    if (!this.knowledgeRoot || !record.knowledgePath) return
+    const parent = resolve(this.knowledgeRoot, '..')
+    const staging = join(parent, `.brand-os-restore-${randomUUID()}`)
+    const previous = join(parent, `.brand-os-previous-${randomUUID()}`)
+    await cp(record.knowledgePath, staging, { recursive: true, errorOnExist: true })
+    let movedPrevious = false
+    try {
+      const current = await stat(this.knowledgeRoot).catch(() => undefined)
+      if (current) { await rename(this.knowledgeRoot, previous); movedPrevious = true }
+      await rename(staging, this.knowledgeRoot)
+      if (movedPrevious) await rm(previous, { recursive: true, force: true })
+    } catch (error) {
+      await rm(staging, { recursive: true, force: true }).catch(() => undefined)
+      if (movedPrevious) await rename(previous, this.knowledgeRoot).catch(() => undefined)
+      throw error
+    }
+  }
+
+  private async countFiles(path: string): Promise<number> {
+    let count = 0
+    for (const entry of await readdir(path, { withFileTypes: true })) {
+      if (entry.isDirectory()) count += await this.countFiles(join(path, entry.name))
+      else if (entry.isFile()) count += 1
+    }
+    return count
   }
 
   private async databaseIntegrityAt(path: string): Promise<string> {

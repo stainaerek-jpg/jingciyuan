@@ -44,6 +44,114 @@ const api: YuguangliApi = {
     prompts: () => ipcRenderer.invoke('narrative:prompts'),
     savePrompt: (taskType, content) => ipcRenderer.invoke('narrative:save-prompt', taskType, content)
   },
+  brandOs: {
+    knowledge: {
+      status: () => ipcRenderer.invoke('brand-os:knowledge:status'),
+      refresh: () => ipcRenderer.invoke('brand-os:knowledge:refresh'),
+      openRoot: () => ipcRenderer.invoke('brand-os:knowledge:open-root')
+    },
+    dashboard: { get: () => ipcRenderer.invoke('brand-os:dashboard:get') },
+    core: {
+      list: () => ipcRenderer.invoke('brand-os:core:list'),
+      assetDataUrl: (currentPath, source) => ipcRenderer.invoke('brand-os:core:asset-data-url', currentPath, source),
+      proposals: () => ipcRenderer.invoke('brand-os:core:proposals'),
+      propose: (input) => ipcRenderer.invoke('brand-os:core:propose', input),
+      decide: (input) => ipcRenderer.invoke('brand-os:core:decide', input)
+    },
+    products: {
+      list: () => ipcRenderer.invoke('brand-os:products:list'),
+      get: (id) => ipcRenderer.invoke('brand-os:products:get', id),
+      create: (input) => ipcRenderer.invoke('brand-os:products:create', input),
+      save: (input) => ipcRenderer.invoke('brand-os:products:save', input)
+    },
+    campaigns: {
+      list: () => ipcRenderer.invoke('brand-os:campaigns:list'),
+      get: (id) => ipcRenderer.invoke('brand-os:campaigns:get', id),
+      create: (input) => ipcRenderer.invoke('brand-os:campaigns:create', input),
+      save: (input) => ipcRenderer.invoke('brand-os:campaigns:save', input),
+      transition: (input) => ipcRenderer.invoke('brand-os:campaigns:transition', input),
+      progress: (id) => ipcRenderer.invoke('brand-os:campaigns:progress', id)
+    },
+    inbox: {
+      list: () => ipcRenderer.invoke('brand-os:inbox:list'),
+      get: (id) => ipcRenderer.invoke('brand-os:inbox:get', id),
+      create: (input) => ipcRenderer.invoke('brand-os:inbox:create', input),
+      save: (input) => ipcRenderer.invoke('brand-os:inbox:save', input),
+      transition: (input) => ipcRenderer.invoke('brand-os:inbox:transition', input),
+      promote: (input) => ipcRenderer.invoke('brand-os:inbox:promote', input),
+      suggest: (id) => ipcRenderer.invoke('brand-os:inbox:suggest', id),
+      chooseFile: () => ipcRenderer.invoke('brand-os:inbox:choose-file')
+    },
+    briefs: {
+      list: (campaignId) => ipcRenderer.invoke('brand-os:briefs:list', campaignId),
+      get: (id) => ipcRenderer.invoke('brand-os:briefs:get', id),
+      generate: (input) => ipcRenderer.invoke('brand-os:briefs:generate', input),
+      review: (input) => ipcRenderer.invoke('brand-os:briefs:review', input),
+      approve: (input) => ipcRenderer.invoke('brand-os:briefs:approve', input),
+      exportHtml: (id) => ipcRenderer.invoke('brand-os:briefs:export-html', id),
+      exportDocx: (id) => ipcRenderer.invoke('brand-os:briefs:export-docx', id)
+    },
+    internalReports: {
+      list: (campaignId) => ipcRenderer.invoke('brand-os:internal-reports:list', campaignId),
+      get: (id) => ipcRenderer.invoke('brand-os:internal-reports:get', id),
+      generate: (input) => ipcRenderer.invoke('brand-os:internal-reports:generate', input),
+      exportHtml: (id) => ipcRenderer.invoke('brand-os:internal-reports:export-html', id),
+      exportDocx: (id) => ipcRenderer.invoke('brand-os:internal-reports:export-docx', id)
+    },
+    decisions: {
+      list: () => ipcRenderer.invoke('brand-os:decisions:list'),
+      create: (input) => ipcRenderer.invoke('brand-os:decisions:create', input)
+    },
+    ai: {
+      preview: (input) => ipcRenderer.invoke('brand-os:ai:preview', input),
+      run: (input) => ipcRenderer.invoke('brand-os:ai:run', input),
+      history: () => ipcRenderer.invoke('brand-os:ai:history'),
+      saveResult: (input) => ipcRenderer.invoke('brand-os:ai:save-result', input)
+    }
+  },
+  vos: {
+    dashboard: () => ipcRenderer.invoke('vos:dashboard'),
+    campaignOverview: (campaignId) => ipcRenderer.invoke('vos:campaign-overview', campaignId),
+    chooseFiles: () => ipcRenderer.invoke('vos:choose-files'),
+    assets: {
+      list: (filters) => ipcRenderer.invoke('vos:assets:list', filters),
+      get: (assetId) => ipcRenderer.invoke('vos:assets:get', assetId),
+      import: (input) => ipcRenderer.invoke('vos:assets:import', input),
+      importReferences: (input) => ipcRenderer.invoke('vos:assets:import-references', input),
+      update: (input) => ipcRenderer.invoke('vos:assets:update', input),
+      previewDataUrl: (fileId) => ipcRenderer.invoke('vos:assets:preview', fileId)
+    },
+    rules: {
+      get: (campaignId) => ipcRenderer.invoke('vos:rules:get', campaignId),
+      save: (input) => ipcRenderer.invoke('vos:rules:save', input)
+    },
+    templates: {
+      list: (scope, campaignId) => ipcRenderer.invoke('vos:templates:list', scope, campaignId),
+      create: (input) => ipcRenderer.invoke('vos:templates:create', input),
+      update: (input) => ipcRenderer.invoke('vos:templates:update', input),
+      derive: (input) => ipcRenderer.invoke('vos:templates:derive', input),
+      history: (templateId) => ipcRenderer.invoke('vos:templates:history', templateId)
+    },
+    photography: {
+      list: () => ipcRenderer.invoke('vos:photography:list'),
+      save: (input) => ipcRenderer.invoke('vos:photography:save', input),
+      history: (photographyTemplateId) => ipcRenderer.invoke('vos:photography:history', photographyTemplateId)
+    },
+    standards: {
+      latest: () => ipcRenderer.invoke('vos:standards:latest'),
+      history: (section) => ipcRenderer.invoke('vos:standards:history', section),
+      createVersion: (input) => ipcRenderer.invoke('vos:standards:create-version', input)
+    },
+    archive: {
+      list: (filters) => ipcRenderer.invoke('vos:archive:list', filters),
+      create: (input) => ipcRenderer.invoke('vos:archive:create', input),
+      restore: (recordId) => ipcRenderer.invoke('vos:archive:restore', recordId)
+    },
+    records: {
+      list: (assetId, campaignId) => ipcRenderer.invoke('vos:records:list', assetId, campaignId),
+      create: (input) => ipcRenderer.invoke('vos:records:create', input)
+    }
+  },
   hub: {
     dashboard: {
       get: () => ipcRenderer.invoke('hub:dashboard:get')

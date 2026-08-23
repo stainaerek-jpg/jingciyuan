@@ -191,6 +191,8 @@ export interface YuguangliApi {
   }
   narrative: import('./story-types').NarrativeApi
   hub: import('./hub-types').HubApi
+  brandOs: import('./brand-os-types').BrandOsApi
+  vos: import('./vos-types').VosApi
 }
 
 /** @deprecated 仅为已发布版本的 preload 兼容层保留。 */

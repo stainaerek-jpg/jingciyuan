@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { CharacterListItem, CharacterRecord } from '../../shared/types'
 import type { StoryListItem, StoryRecord } from '../../shared/story-types'
 
-export type Page = 'hub-dashboard' | 'hub-inbox' | 'hub-assets' | 'hub-compare' | 'hub-characters' | 'hub-search' | 'hub-migrations' | 'hub-settings' | 'home' | 'create' | 'workspace' | 'settings' | 'narrative' | 'story-create' | 'story-workspace'
+export type Page = 'brand-dashboard' | 'brand-inbox' | 'brand-core' | 'brand-products' | 'brand-campaigns' | 'visual-os' | 'brand-decisions' | 'brand-ai' | 'hub-dashboard' | 'hub-inbox' | 'hub-assets' | 'hub-compare' | 'hub-characters' | 'hub-search' | 'hub-migrations' | 'hub-settings' | 'home' | 'create' | 'workspace' | 'settings' | 'narrative' | 'story-create' | 'story-workspace'
 
 interface AppState {
   page: Page
@@ -28,7 +28,7 @@ function readableError(error: unknown): string {
 }
 
 export const useAppStore = create<AppState>((set) => ({
-  page: 'hub-dashboard',
+  page: 'brand-dashboard',
   characters: [],
   activeCharacter: null,
   stories: [],
