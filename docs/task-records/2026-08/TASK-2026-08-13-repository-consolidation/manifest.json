@@ -1,0 +1,47 @@
+{
+  "schema": "repository-task-record/v1",
+  "task_id": "TASK-2026-08-13-repository-consolidation",
+  "title": "Repository Consolidation 2026-08-13",
+  "started_on": "2026-08-13",
+  "recorded_on": "2026-08-24",
+  "status": "local_baseline_committed",
+  "repository": "stainaerek-jpg/jingciyuan",
+  "branch": "codex/brand-migrate-to-yuguangli",
+  "baseline_before": "3fe0ef4938791443a634edc8d05b80a500e269c4",
+  "checkpoint": {
+    "id": "pre-baseline-2026-08-24-005949",
+    "location_class": "private_backup_outside_public_repository",
+    "modified_files": 14,
+    "untracked_files": 138,
+    "hash_mismatches": 0
+  },
+  "commits": [
+    {
+      "sha": "105b8d88ad7175d162de136c359930a3282aa33e",
+      "scope": "repository_policy"
+    },
+    {
+      "sha": "6a8b70fedc7ea08fdf52a1e80eab026f8040fdd2",
+      "scope": "bos_visual_os"
+    },
+    {
+      "sha": "7d287b842babb1e52905b4d3996ec61c0a759f0c",
+      "scope": "learning_executor"
+    },
+    {
+      "sha": "d88cda6837df283ebd3cbcf94df0b8e6b90d8814",
+      "scope": "comfyui_workflows"
+    }
+  ],
+  "evidence": {
+    "bos_visual_os": "PASS",
+    "jingku_workbench": "PASS",
+    "learning_executor_core": "PASS",
+    "learning_executor_full_suite": "KNOWN_ISSUE",
+    "comfyui_public_boundary": "PASS",
+    "bos_visual_manual_acceptance": "NOT_VERIFIED",
+    "comfyui_reference_publication_rights": "NOT_VERIFIED"
+  },
+  "remote_push": "NOT_PERFORMED",
+  "release_tag": "NOT_CREATED"
+}
