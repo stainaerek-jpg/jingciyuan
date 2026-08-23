@@ -4,7 +4,7 @@
   "title": "Repository Consolidation 2026-08-13",
   "started_on": "2026-08-13",
   "recorded_on": "2026-08-24",
-  "status": "local_baseline_committed",
+  "status": "remote_baseline_published",
   "repository": "stainaerek-jpg/jingciyuan",
   "branch": "codex/brand-migrate-to-yuguangli",
   "baseline_before": "3fe0ef4938791443a634edc8d05b80a500e269c4",
@@ -35,6 +35,10 @@
     {
       "sha": "cde8c50ae7bf09f3d821768da2bfede5e0284f26",
       "scope": "public_path_sanitization"
+    },
+    {
+      "sha": "4c8d751a1ebde16b7b87d8f08614fa9d02c9cb52",
+      "scope": "ci_test_stability"
     }
   ],
   "evidence": {
@@ -46,6 +50,6 @@
     "bos_visual_manual_acceptance": "NOT_VERIFIED",
     "comfyui_reference_publication_rights": "NOT_VERIFIED"
   },
-  "remote_push": "NOT_PERFORMED",
-  "release_tag": "NOT_CREATED"
+  "remote_push": "origin/main@4c8d751a1ebde16b7b87d8f08614fa9d02c9cb52",
+  "release_tag": "bos-v0.7.0@4c8d751a1ebde16b7b87d8f08614fa9d02c9cb52"
 }

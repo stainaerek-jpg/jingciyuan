@@ -1,0 +1,103 @@
+{
+  "schema": "repository-task-record/v2",
+  "task_id": "TASK-2026-08-24-task-record-automation",
+  "title": "Task Record automation and strict CI",
+  "goal": "Automate evidence-backed repository task records and enforce them in CI",
+  "summary": "Implemented evidence-backed Task Record V2 automation and strict CI coverage enforcement.",
+  "status": "completed_with_exceptions",
+  "started_at": "2026-08-23T17:35:06.415Z",
+  "finished_at": "2026-08-23T17:38:43.952Z",
+  "repository": "stainaerek-jpg/jingciyuan",
+  "branch": "main",
+  "baseline_before": "4c8d751a1ebde16b7b87d8f08614fa9d02c9cb52",
+  "changes": {
+    "files": [
+      ".github/workflows/ci.yml",
+      ".gitignore",
+      "package.json",
+      "scripts/task-record.mjs",
+      "scripts/task-record.test.mjs"
+    ]
+  },
+  "commits": [],
+  "evidence": [
+    {
+      "name": "Task Record tests",
+      "state": "FAIL",
+      "command": "npm.cmd run task:test",
+      "cwd": ".",
+      "exit_code": 1,
+      "started_at": "2026-08-23T17:35:14.157Z",
+      "finished_at": "2026-08-23T17:35:15.767Z",
+      "log_sha256": "f72424ab7ba581eb7b7c44f616f8bf85e299a25256a923212e6c12e68aa77b73"
+    },
+    {
+      "name": "Task Record tests",
+      "state": "FAIL",
+      "command": "npm.cmd run task:test",
+      "cwd": ".",
+      "exit_code": 1,
+      "started_at": "2026-08-23T17:35:53.274Z",
+      "finished_at": "2026-08-23T17:35:55.218Z",
+      "log_sha256": "d22110bce5b15aeb7e78c099ae93296c38c1f8597e6be2e7cf74df643bb52d71"
+    },
+    {
+      "name": "Task Record tests",
+      "state": "FAIL",
+      "command": "npm.cmd run task:test",
+      "cwd": ".",
+      "exit_code": 1,
+      "started_at": "2026-08-23T17:36:07.197Z",
+      "finished_at": "2026-08-23T17:36:09.428Z",
+      "log_sha256": "8afbfa636f13f9926f257bc41f5649435ce91c36f7d46cf90cfbdc7748c56d5d"
+    },
+    {
+      "name": "Task Record tests",
+      "state": "PASS",
+      "command": "npm.cmd run task:test",
+      "cwd": ".",
+      "exit_code": 0,
+      "started_at": "2026-08-23T17:36:21.149Z",
+      "finished_at": "2026-08-23T17:36:23.344Z",
+      "log_sha256": "67f9476280af59451d39ebc85f206a38f5f9bac6f425c27ec49c8b755702e56f"
+    },
+    {
+      "name": "Root build",
+      "state": "PASS",
+      "command": "npm.cmd run build",
+      "cwd": ".",
+      "exit_code": 0,
+      "started_at": "2026-08-23T17:37:11.485Z",
+      "finished_at": "2026-08-23T17:37:21.604Z",
+      "log_sha256": "0358464d62019817347b8b9363fbdd174ca15d45119cc8e2afcac2bf80aff5ca"
+    }
+  ],
+  "known_issues": [
+    {
+      "name": "Learning Executor fixed-date regression",
+      "detail": "The full suite retains the pre-existing pause/resume assertion tied to August 2026 dates; synthetic migration checks remain green.",
+      "recorded_at": "2026-08-23T17:37:29.283Z"
+    }
+  ],
+  "not_verified": [
+    {
+      "name": "Manual desktop UI acceptance",
+      "detail": "This automation task does not perform human visual click-through acceptance for BOS or Visual OS.",
+      "recorded_at": "2026-08-23T17:37:29.576Z"
+    }
+  ],
+  "decisions": [
+    {
+      "name": "Strict CI enforcement",
+      "detail": "Every non-record repository change must be covered by a V2 Task Record from the first deployed version.",
+      "recorded_at": "2026-08-23T17:37:29.866Z"
+    }
+  ],
+  "boundaries": [
+    {
+      "name": "Local evidence state",
+      "detail": "Full command logs remain under ignored .task-state; public records contain commands, exit codes, timestamps, and log hashes only.",
+      "recorded_at": "2026-08-23T17:37:30.159Z"
+    }
+  ]
+}

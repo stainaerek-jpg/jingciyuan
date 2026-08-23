@@ -8,6 +8,7 @@ coverage/
 .npm-install*.log
 .DS_Store
 Thumbs.db
+.task-state/
 
 # Runtime databases. Versioned fixtures require an exact, reviewed exception.
 *.sqlite

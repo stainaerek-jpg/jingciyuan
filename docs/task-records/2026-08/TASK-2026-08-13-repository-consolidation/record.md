@@ -7,8 +7,10 @@ Executor, and the Yuguangli ComfyUI workflow system. Software, synthetic
 fixtures, user data, historical archives, local configuration, and private
 reference assets now have explicit repository boundaries.
 
-The baseline is committed locally. Remote push and release tagging have not been
-performed and are not claimed by this record.
+The baseline is published to `origin/main`. After a CI-only stabilization commit,
+the release tag `bos-v0.7.0` was created at
+`4c8d751a1ebde16b7b87d8f08614fa9d02c9cb52`; the corresponding GitHub Actions
+run passed before the tag was published.
 
 ## Scope and constraints
 
@@ -40,6 +42,7 @@ not recorded here.
 | `7d287b842babb1e52905b4d3996ec61c0a759f0c` | Learning Executor and synthetic migration fixture |
 | `d88cda6837df283ebd3cbcf94df0b8e6b90d8814` | Portable ComfyUI workflows and private-reference boundary |
 | `cde8c50ae7bf09f3d821768da2bfede5e0284f26` | Removal of machine-specific paths from public documentation |
+| `4c8d751a1ebde16b7b87d8f08614fa9d02c9cb52` | CI stabilization for Brand OS DOCX coverage |
 
 ## Validation evidence
 
@@ -70,4 +73,5 @@ not recorded here.
 
 - The Learning Executor pause/resume test depends on fixed August 2026 dates and remains a separate test-design issue.
 - Manual BOS / Visual OS UI acceptance remains unverified.
-- Phase 5 must verify the target remote, push the branch, create the approved release tag, and confirm the remote references before remote synchronization can be marked complete.
+- The published tag intentionally remains attached to the BOS v0.7.0 baseline;
+  later task-record automation commits are not part of that release snapshot.
