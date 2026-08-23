@@ -8,12 +8,28 @@ coverage/
 .npm-install*.log
 .DS_Store
 Thumbs.db
+
+# Runtime databases. Versioned fixtures require an exact, reviewed exception.
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+!learning-executor/fixtures/migration-v1/app.sqlite
+
+# Private archives and disposable local test state.
+.codex-remote-attachments/
+learning-executor/work/formal-data-backup-before-0.2.0/
+learning-executor/work/portable-smoke-user-data-*/
+learning-executor/work/stage2-smoke-user-data-*/
+
+# Local environment and machine-specific configuration.
 .env
 .env.*
 !.env.example
+comfyui-workflows/config.local.yaml
+comfyui-workflows/config.local.yml
+
+# Durable assets and fixtures stay visible by default. Do not ignore images,
+# fonts, assets/, fixtures/, or migrations/ as broad classes.
 *.pem
 *.p12
 *.pfx
